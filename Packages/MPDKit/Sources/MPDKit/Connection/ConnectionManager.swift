@@ -70,9 +70,19 @@ public actor ConnectionManager<Mode: ConnectionMode> {
     /// parked on a dead socket can never write into the buffer of its
     /// replacement.
     ///
+    /// The handshake — greeting, version check, and authentication — must
+    /// complete within `timeout`. `TCP.connectionTimeout` alone does not
+    /// bound it: a host that cannot be resolved yet, such as a `.local` name
+    /// right after boot or wake, leaves the connection preparing
+    /// indefinitely, and the greeting read with it.
+    ///
+    /// - Parameter timeout: How long the handshake may take before the
+    ///                      attempt is abandoned.
     /// - Returns: An `AsyncStream<ConnectionState>` of lifecycle events for
     ///            the newly opened connection.
-    /// - Throws: `ConnectionManagerError.invalidPort` if the port is
+    /// - Throws: `ConnectionManagerError.connectionTimeout` if the handshake
+    ///           does not complete within `timeout`,
+    ///           `ConnectionManagerError.invalidPort` if the port is
     ///           invalid, `ConnectionManagerError.connectionFailure` if the
     ///           connection cannot be created, this manager is already
     ///           connected, the connection fails to become ready, or the
@@ -80,7 +90,9 @@ public actor ConnectionManager<Mode: ConnectionMode> {
     ///           `ConnectionManagerError.unsupportedServerVersion` if the
     ///           server version is not supported.
     @discardableResult
-    public func connect() async throws -> AsyncStream<ConnectionState> {
+    public func connect(timeout: Duration = .seconds(5)) async throws
+        -> AsyncStream<ConnectionState>
+    {
         guard connection == nil else {
             throw ConnectionManagerError.connectionFailure(
                 "Connection already established",
@@ -112,6 +124,11 @@ public actor ConnectionManager<Mode: ConnectionMode> {
             TCP()
                 .noDelay(true)
                 .connectionTimeout(3)
+                // A parked `idle` sends nothing, so without keepalive a peer
+                // that vanished (a sleep, a network change, a server reboot)
+                // is never noticed and the read waits forever.
+                .keepalive(idleTimeInSeconds: 10, count: 3,
+                           intervalInSeconds: 5)
         }
 
         connection?.onStateUpdate { [weak self] _, rawState in
@@ -124,22 +141,46 @@ public actor ConnectionManager<Mode: ConnectionMode> {
         }
 
         do {
-            let lines = try await readUntilOK()
-            guard lines.contains(where: { $0.hasPrefix("OK MPD") }) else {
-                throw ConnectionManagerError.connectionFailure(
-                    "Missing OK MPD line from server greeting",
-                )
-            }
-
-            version = lines.first?.split(separator: " ").last.map(String.init)
-            try ensureVersionSupported()
-            try await ensureAuthentication()
+            try await handshake(within: timeout)
         } catch {
             disconnect()
             throw error
         }
 
         return stream
+    }
+
+    /// Runs the handshake, abandoning it if it outlasts `timeout`.
+    ///
+    /// Cancelling the handshake cancels the receive it is parked on, in every
+    /// connection state, so the group never outlives the deadline by much.
+    private func handshake(within timeout: Duration) async throws {
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask { try await self.handshake() }
+            group.addTask {
+                try await Task.sleep(for: timeout)
+                throw ConnectionManagerError.connectionTimeout
+            }
+
+            defer { group.cancelAll() }
+
+            try await group.next()
+        }
+    }
+
+    /// Reads the server greeting, checks the version it announces, and
+    /// authenticates if a password is configured.
+    private func handshake() async throws {
+        let lines = try await readUntilOK()
+        guard lines.contains(where: { $0.hasPrefix("OK MPD") }) else {
+            throw ConnectionManagerError.connectionFailure(
+                "Missing OK MPD line from server greeting",
+            )
+        }
+
+        version = lines.first?.split(separator: " ").last.map(String.init)
+        try ensureVersionSupported()
+        try await ensureAuthentication()
     }
 
     /// Disconnects from the current network connection and clears internal

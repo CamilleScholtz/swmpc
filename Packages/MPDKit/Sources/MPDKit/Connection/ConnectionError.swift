@@ -14,6 +14,7 @@ public enum ConnectionManagerError: LocalizedError, Equatable {
     case unsupportedServerVersion
 
     case connectionFailure(String)
+    case connectionTimeout
     case connectionUnexpectedClosure
 
     case commandAlreadyInFlight
@@ -32,6 +33,8 @@ public enum ConnectionManagerError: LocalizedError, Equatable {
             "Unsupported MPD server version. Minimum required version is 0.21."
         case let .connectionFailure(details):
             "Network connection returned an error: \(details)"
+        case .connectionTimeout:
+            "Timed out waiting for the server to respond."
         case .connectionUnexpectedClosure:
             "Network connection was closed unexpectedly during operation."
         case .commandAlreadyInFlight:

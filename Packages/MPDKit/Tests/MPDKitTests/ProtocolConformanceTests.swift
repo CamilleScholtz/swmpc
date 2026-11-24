@@ -60,6 +60,22 @@ struct MPDProtocolTests {
         }
 
         @Test
+        func `A server that never finishes its greeting is given up on`() async throws {
+            try await MPDStub.withServer(greeting: "") { _ in
+                let connection = ConnectionManager<CommandMode>()
+                let start = ContinuousClock.now
+
+                await #expect(throws: ConnectionManagerError
+                    .connectionTimeout)
+                {
+                    try await connection.connect(timeout: .milliseconds(300))
+                }
+
+                #expect(ContinuousClock.now - start < .seconds(2))
+            }
+        }
+
+        @Test
         func `A configured password is sent, quoted, before anything else`() async throws {
             try await MPDStub.withServer(password: "hunter2") { stub in
                 try await ConnectionManager<CommandMode>.command { _ in }

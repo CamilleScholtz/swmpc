@@ -5,8 +5,12 @@
 //  Created by Camille Scholtz on 08/11/2024.
 //
 
+#if os(macOS)
+    import AppKit
+#endif
 import Foundation
 import MPDKit
+import Network
 import Observation
 
 /// The main MPD client class that manages the connection and state
@@ -61,6 +65,9 @@ import Observation
     /// changes.
     @ObservationIgnored private var updateLoopTask: Task<Void, Never>?
 
+    /// The pending resync scheduled by a network change or wake, if any.
+    @ObservationIgnored private var resyncTask: Task<Void, Never>?
+
     init() {
         database = DatabaseManager(state: state)
         queue = QueueManager()
@@ -69,6 +76,7 @@ import Observation
         status.setupRemoteCommands()
 
         start()
+        observeEnvironment()
     }
 
     /// Discards the current connection and starts a fresh update loop.
@@ -102,8 +110,13 @@ import Observation
     /// completes. The managers are refreshed over a single command connection
     /// first, so the UI is current immediately, then the idle connection is
     /// probed — and replaced outright if it fails to answer.
+    ///
+    /// Without a connection the update loop is still trying to establish
+    /// one, possibly deep into a timeout or backoff against a network that
+    /// has only just come up, so it is restarted to try again right away.
     func resync() async {
         guard let connection else {
+            reinitialize()
             return
         }
 
@@ -121,6 +134,61 @@ import Observation
         }
 
         reinitialize()
+    }
+
+    /// Resyncs whenever the network comes back or changes, and on macOS
+    /// whenever the system wakes.
+    ///
+    /// Both are moments at which the idle connection has most likely died
+    /// silently, or the loop is retrying against a server it could not reach
+    /// a moment ago. The initial path update is skipped: it only reports the
+    /// network the update loop is already connecting over.
+    private func observeEnvironment() {
+        Task { [weak self] in
+            var previous: NWPath?
+
+            for await path in NWPathMonitor() {
+                defer { previous = path }
+
+                guard let previous, path.status == .satisfied,
+                      previous.status != .satisfied
+                      || path.availableInterfaces != previous.availableInterfaces
+                else {
+                    continue
+                }
+
+                self?.scheduleResync()
+            }
+        }
+
+        #if os(macOS)
+            Task { [weak self] in
+                let notifications = NSWorkspace.shared.notificationCenter
+                    .notifications(named: NSWorkspace.didWakeNotification)
+
+                for await _ in notifications {
+                    self?.scheduleResync()
+                }
+            }
+        #endif
+    }
+
+    /// Schedules a resync shortly from now, replacing any already pending.
+    ///
+    /// Network changes arrive in bursts — an interface dropping, another
+    /// coming up, addresses being assigned — so they are coalesced into a
+    /// single resync once things settle.
+    private func scheduleResync() {
+        resyncTask?.cancel()
+        resyncTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+
+            guard !Task.isCancelled else {
+                return
+            }
+
+            await self?.resync()
+        }
     }
 
     /// Starts the task that owns the connection and listens for changes.
