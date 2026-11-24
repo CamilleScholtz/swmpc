@@ -1,6 +1,6 @@
 # swmpc
 
-Native MPD (Music Player Daemon) client for macOS and iOS (macOS 27.0+, iOS 27.0+).
+Native MPD (Music Player Daemon) client for macOS and iOS (macOS 27.1+, iOS 27.1+).
 
 ## Project Structure
 
@@ -15,22 +15,15 @@ Native MPD (Music Player Daemon) client for macOS and iOS (macOS 27.0+, iOS 27.0
 
 ## Commands
 
-### Xcode Session (Recommended when Xcode is open)
-Use the `xcode-control` skill script (`.agents/skills/xcode-control/scripts/xcode.sh`) to drive the open Xcode workspace directly without MCP bridge:
-- Check status: `.agents/skills/xcode-control/scripts/xcode.sh status`
-- Build target: `.agents/skills/xcode-control/scripts/xcode.sh build swmpc` (or `widget`)
-- View errors: `.agents/skills/xcode-control/scripts/xcode.sh logs --errors`
-- Clean / Run: `.agents/skills/xcode-control/scripts/xcode.sh clean` / `run`
+### Xcode
+Always use the Xcode MCP server (`mcp__xcode__*` tools) for building, running, previews, tests and diagnostics. If it is unavailable or fails, stop and ask the user to reconnect it rather than falling back to other tools.
 
-### Headless CLI
-- **Run MPDKit tests**:
-  ```bash
-  swift test --package-path Packages/MPDKit
-  ```
-- **Build macOS app target**:
-  ```bash
-  xcodebuild -scheme swmpc -destination 'generic/platform=macOS' build CODE_SIGNING_ALLOWED=NO -quiet
-  ```
+Only build when you think a change might not work (e.g. new or unfamiliar APIs, non-trivial type-checking, cross-platform `#if` changes). Don't build routinely after every edit.
+
+### MPDKit tests
+```bash
+swift test --package-path Packages/MPDKit
+```
 
 ## Conventions
 
@@ -39,4 +32,4 @@ Use the `xcode-control` skill script (`.agents/skills/xcode-control/scripts/xcod
 - **SF Symbols**: Use type-safe symbols via `SFSafeSymbols` (`Image(systemSymbol: ...)`), avoid stringly-typed system names.
 - **Localization**: Localize user-facing copy using `LocalizedStringResource` and update `swmpc/Localizable.xcstrings`.
 - **MPD Protocol**: Protocol floor is 0.21. Gate commands and tag narrowing behind protocol version checks when requiring newer MPD releases (e.g., 0.22, 0.24).
-- **Testing**: Run MPDKit tests and verify build targets succeed before submitting changes.
+- **Testing**: Run MPDKit tests when changing MPDKit. Build through the Xcode MCP server only when a change might not work.
