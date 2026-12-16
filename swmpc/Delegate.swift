@@ -25,6 +25,8 @@ struct Delegate: App {
         static let mpd = MPD()
     #endif
 
+    /// Navigation state for the app's only window. swmpc keeps a single
+    /// main window, so this state can live at the app level.
     let navigator = NavigationManager()
 
     init() {
@@ -45,9 +47,15 @@ struct Delegate: App {
                 .onOpenURL { url in
                     handleURL(url)
                 }
+                // Route opened URLs to the existing window instead of
+                // opening another one.
+                .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         }
         #if os(macOS)
         .commands {
+            // swmpc has one main window; remove File > New Window.
+            CommandGroup(replacing: .newItem) {}
+
             CommandGroup(replacing: .appInfo) {
                 Button("About swmpc") {
                     openWindow(id: "about")
@@ -234,6 +242,10 @@ struct Delegate: App {
 
         func applicationDidFinishLaunching(_: Notification) {
             AppDelegate.shared = self
+
+            // swmpc has one main window, so don't offer window tabs (which
+            // would let a second window be opened with New Tab).
+            NSWindow.allowsAutomaticWindowTabbing = false
 
             if showStatusBar {
                 configureStatusItem()
