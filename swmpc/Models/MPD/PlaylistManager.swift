@@ -158,9 +158,7 @@ private nonisolated enum PlaylistSymbolCandidates {
         AppShortcuts.updateAppShortcutParameters()
 
         Task {
-            try? await CSSearchableIndex.default().indexAppEntities(
-                allPlaylists.map { PlaylistEntity(id: $0.name) },
-            )
+            try? await PlaylistEntityQuery.reindex(allPlaylists)
         }
 
         Task {

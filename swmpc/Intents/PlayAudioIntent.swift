@@ -18,6 +18,19 @@ enum AudioItem {
     case playlist(PlaylistEntity)
 }
 
+nonisolated extension AudioItem {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation {
+        "Music"
+    }
+
+    static let caseDisplayRepresentations: [Cases: DisplayRepresentation] = [
+        .song: "Song",
+        .album: "Album",
+        .artist: "Artist",
+        .playlist: "Playlist",
+    ]
+}
+
 @AppEnum(schema: .audio.playbackAttributes)
 enum PlaybackAttributes: String {
     case shuffle
@@ -84,6 +97,27 @@ struct PlayAudioIntent: AudioPlaybackIntent {
             }
         }
 
+        switch queueLocation ?? .now {
+        case .now:
+            try await playNow()
+        case .next:
+            let songs = try await songs()
+            try await command {
+                try await $0.addNext(songs: songs)
+            }
+        case .tail:
+            let songs = try await songs()
+            try await command {
+                try await $0.add(songs: songs, to: .queue)
+            }
+        }
+
+        return .result()
+    }
+
+    /// Starts playing the requested item right away. A playlist replaces the
+    /// queue; anything else is added to it and played from its first song.
+    private func playNow() async throws {
         switch audioEntity {
         case let .song(entity):
             try await command {
@@ -102,7 +136,39 @@ struct PlayAudioIntent: AudioPlaybackIntent {
                 try await $0.loadPlaylist(entity.playlist)
             }
         }
+    }
 
-        return .result()
+    /// The songs of the requested item, in playback order.
+    private func songs() async throws -> [Song] {
+        let songs = try await command { [audioEntity] connection in
+            switch audioEntity {
+            case let .song(entity):
+                [entity.song]
+            case let .album(entity):
+                try await connection.getSongs(for: entity.album)
+            case let .artist(entity):
+                try await connection.getSongs(for: entity.artist)
+            case let .playlist(entity):
+                try await connection.getSongs(from: .playlist(entity.playlist))
+            }
+        }
+
+        guard !songs.isEmpty else {
+            throw IntentError.noSongs(audioEntity.name)
+        }
+
+        return songs
+    }
+}
+
+private extension AudioItem {
+    /// The name of the item, for messages.
+    nonisolated var name: String {
+        switch self {
+        case let .song(entity): entity.title
+        case let .album(entity): entity.title
+        case let .artist(entity): entity.name
+        case let .playlist(entity): entity.title
+        }
     }
 }

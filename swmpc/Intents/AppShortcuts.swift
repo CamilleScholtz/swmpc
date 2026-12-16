@@ -69,11 +69,7 @@ struct AppShortcuts: AppShortcutsProvider {
             intent: SetPlaybackModeIntent(),
             phrases: [
                 "Toggle \(\.$mode) in \(.applicationName)",
-                "Enable \(\.$mode) in \(.applicationName)",
-                "Disable \(\.$mode) in \(.applicationName)",
-                "Turn on \(\.$mode) in \(.applicationName)",
-                "Turn off \(\.$mode) in \(.applicationName)",
-                "Set \(\.$mode) in \(.applicationName)",
+                "Switch \(\.$mode) in \(.applicationName)",
             ],
             shortTitle: "Playback Mode",
             systemImageName: "slider.horizontal.3",

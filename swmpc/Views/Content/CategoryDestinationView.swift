@@ -5,6 +5,7 @@
 //  Created by Camille Scholtz on 16/03/2025.
 //
 
+import AppIntents
 import ButtonKit
 import MPDKit
 import SFSafeSymbols
@@ -450,6 +451,8 @@ struct CategoryPlaylistView: View {
                 EmptyCategoryView(destination: navigator.category)
             }
         }
+        // Lets Siri resolve "this playlist" while it is on screen.
+        .appEntityIdentifier(EntityIdentifier(for: PlaylistEntity.self, identifier: playlist.name))
         .toolbar {
             if songs?.isEmpty ?? true {
                 ToolbarItem {

@@ -24,8 +24,6 @@ struct PlayPauseIntent: AppIntent, AudioPlaybackIntent {
         return .result(dialog: IntentDialog(wasPlaying ? "Paused playback" : "Resumed playback"))
     }
 
-    static let openAppWhenRun: Bool = false
-
     static var parameterSummary: some ParameterSummary {
         Summary("Toggle playback")
     }

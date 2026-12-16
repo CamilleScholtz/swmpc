@@ -16,14 +16,17 @@ enum VolumeDirection: String, AppEnum {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Direction")
 
     static let caseDisplayRepresentations: [VolumeDirection: DisplayRepresentation] = [
-        .up: DisplayRepresentation(title: "Up"),
-        .down: DisplayRepresentation(title: "Down"),
+        .up: DisplayRepresentation(title: "Up", subtitle: "Make the music louder"),
+        .down: DisplayRepresentation(title: "Down", subtitle: "Make the music quieter"),
     ]
 }
 
 struct AdjustVolumeIntent: AppIntent {
     static let title: LocalizedStringResource = "Adjust Volume"
-    static let description = IntentDescription("Turn the playback volume of the MPD server up or down")
+    static let description = IntentDescription(
+        "Turns the output volume of the MPD server up or down by an amount. This is the server's own volume, separate from this device's volume.",
+        searchKeywords: ["louder", "quieter", "volume up", "volume down"],
+    )
 
     @Parameter(title: "Direction", description: "Whether to turn the volume up or down")
     var direction: VolumeDirection
@@ -48,10 +51,8 @@ struct AdjustVolumeIntent: AppIntent {
             try await $0.setVolume(target)
         }
 
-        return .result(dialog: IntentDialog(stringLiteral: "Volume set to \(target) percent"))
+        return .result(dialog: IntentDialog("Volume set to \(target) percent"))
     }
-
-    static let openAppWhenRun: Bool = false
 
     static var parameterSummary: some ParameterSummary {
         Summary("Turn volume \(\.$direction) by \(\.$amount) percent")

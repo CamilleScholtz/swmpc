@@ -53,7 +53,7 @@ struct UpdateAudioAffinityIntent {
         }
 
         guard !songs.isEmpty else {
-            return .result(dialog: IntentDialog(stringLiteral: "No songs found for \(name)"))
+            return .result(dialog: IntentDialog("No songs found for \(name)"))
         }
 
         let favorites = await (try? command {
@@ -68,16 +68,16 @@ struct UpdateAudioAffinityIntent {
             try await command {
                 try await $0.add(songs: songs, to: .favorites)
             }
-            dialog = IntentDialog(stringLiteral: "Added \(name) to Favorites")
+            dialog = IntentDialog("Added \(name) to Favorites")
         case (.like, true):
-            dialog = IntentDialog(stringLiteral: "\(name) is already in Favorites")
+            dialog = IntentDialog("\(name) is already in Favorites")
         case (.dislike, true), (.unset, true):
             try await command {
                 try await $0.remove(songs: songs, from: .favorites)
             }
-            dialog = IntentDialog(stringLiteral: "Removed \(name) from Favorites")
+            dialog = IntentDialog("Removed \(name) from Favorites")
         case (.dislike, false), (.unset, false):
-            dialog = IntentDialog(stringLiteral: "\(name) is not in Favorites")
+            dialog = IntentDialog("\(name) is not in Favorites")
         }
 
         await MainActor.run {

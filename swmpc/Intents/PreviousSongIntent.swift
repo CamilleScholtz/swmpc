@@ -23,10 +23,8 @@ struct PreviousSongIntent: AppIntent, AudioPlaybackIntent {
             return .result(dialog: IntentDialog("Playing previous song"))
         }
 
-        return .result(dialog: IntentDialog(stringLiteral: "Playing \(song.title) by \(song.artist)"))
+        return .result(dialog: IntentDialog("Playing \(song.title) by \(song.artist)"))
     }
-
-    static let openAppWhenRun: Bool = false
 
     static var parameterSummary: some ParameterSummary {
         Summary("Go to previous song")

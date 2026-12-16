@@ -11,7 +11,10 @@ import SwiftUI
 
 struct CurrentSongIntent: AppIntent {
     static let title: LocalizedStringResource = "What's Playing"
-    static let description = IntentDescription("Get information about the currently playing song")
+    static let description = IntentDescription(
+        "Returns the song the MPD server is playing right now, with its title, artist, album, and duration.",
+        searchKeywords: ["now playing", "what song", "track", "listening to"],
+    )
 
     func perform() async throws -> some IntentResult & ReturnsValue<SongEntity?> & ProvidesDialog & ShowsSnippetIntent {
         let song = try await command {
@@ -24,11 +27,9 @@ struct CurrentSongIntent: AppIntent {
         }
 
         return .result(value: SongEntity(song: song),
-                       dialog: IntentDialog(stringLiteral: "Now playing: \(song.title) by \(song.artist)"),
+                       dialog: IntentDialog("Now playing: \(song.title) by \(song.artist)"),
                        snippetIntent: CurrentSongSnippetIntent())
     }
-
-    static let openAppWhenRun: Bool = false
 
     static var parameterSummary: some ParameterSummary {
         Summary("Get current song info")

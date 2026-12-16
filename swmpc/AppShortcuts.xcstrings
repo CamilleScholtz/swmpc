@@ -1,0 +1,175 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Clear queue in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Clear queue in ${applicationName}",
+              "Clear the queue in ${applicationName}",
+              "Empty queue in ${applicationName}",
+              "Remove all songs in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Favorite this song in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Favorite this song in ${applicationName}",
+              "Add this song to favorites in ${applicationName}",
+              "Like this song in ${applicationName}",
+              "Unfavorite this song in ${applicationName}",
+              "Remove this song from favorites in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Generate a playlist in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Generate a playlist in ${applicationName}",
+              "Make me a playlist in ${applicationName}",
+              "Create a playlist in ${applicationName}",
+              "Generate a queue in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Play or pause ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Play or pause ${applicationName}",
+              "Toggle playback in ${applicationName}",
+              "Play music with ${applicationName}",
+              "Pause music with ${applicationName}",
+              "Play ${applicationName}",
+              "Pause ${applicationName}",
+              "Resume playback in ${applicationName}",
+              "Start music in ${applicationName}",
+              "Stop music in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Play playlist ${playlist} in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Play playlist ${playlist} in ${applicationName}",
+              "Play ${playlist} in ${applicationName}",
+              "Put on ${playlist} in ${applicationName}",
+              "Listen to ${playlist} in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Previous song in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Previous song in ${applicationName}",
+              "Go back in ${applicationName}",
+              "Play previous in ${applicationName}",
+              "Previous track in ${applicationName}",
+              "Last song in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Search and play in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Search and play in ${applicationName}",
+              "Play something in ${applicationName}",
+              "Search for music in ${applicationName}",
+              "Find and play music in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Skip song in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Skip song in ${applicationName}",
+              "Next song in ${applicationName}",
+              "Play next in ${applicationName}",
+              "Skip track in ${applicationName}",
+              "Next track in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Toggle ${mode} in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Toggle ${mode} in ${applicationName}",
+              "Switch ${mode} in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "What's playing in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "What's playing in ${applicationName}",
+              "Current song in ${applicationName}",
+              "Now playing in ${applicationName}",
+              "What song is this in ${applicationName}",
+              "What's this song in ${applicationName}",
+              "Song info in ${applicationName}",
+              "Tell me what's playing in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

@@ -28,7 +28,7 @@ struct SongEntity {
     @Property(title: "Album")
     var albumTitle: String?
 
-    @Property(title: "Album Entity")
+    @Property(title: "Album Details")
     var album: AlbumEntity?
 
     @Property(title: "Composer")
@@ -47,7 +47,8 @@ struct SongEntity {
         id = song.file
         title = song.title
         artistName = song.artist
-        artists = [ArtistEntity(artist: song.album.artist)]
+        artists = [ArtistEntity(artist: Artist(file: song.file, name: song.artist,
+                                               nameSort: song.artistSort))]
         albumTitle = song.album.title
         album = AlbumEntity(album: song.album)
         composerName = song.composer

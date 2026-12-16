@@ -8,31 +8,54 @@
 import AppIntents
 import MPDKit
 
-extension AppIntent {
-    /// Provides access to the shared MPD instance appropriate for the current
-    /// platform.
-    ///
-    /// On iOS, accesses the MPD instance from the global Delegate.
-    /// On macOS, accesses the MPD instance from the shared AppDelegate.
-    @MainActor
-    var mpd: MPD {
-        #if os(iOS)
-            Delegate.mpd
-        #elseif os(macOS)
-            AppDelegate.shared!.mpd
-        #endif
-    }
+/// A failure thrown from an intent's `perform()`.
+///
+/// Conforms to `CustomLocalizedStringResourceConvertible`, so Siri and
+/// Shortcuts show the message instead of a generic failure, and Siri can use
+/// it to decide what to do next.
+enum IntentError: Error, CustomLocalizedStringResourceConvertible {
+    /// The MPD server could not be reached.
+    case unreachable
+    /// The MPD server is reachable but refused the request.
+    case server(String)
+    /// The requested item has no songs.
+    case noSongs(String)
 
-    /// Runs an MPD command, converting failures into an error whose message
-    /// Siri can speak, instead of surfacing a technical connection error.
+    var localizedStringResource: LocalizedStringResource {
+        switch self {
+        case .unreachable:
+            "Could not reach the MPD server. Check that it is running and that swmpc is set up to connect to it."
+        case let .server(message):
+            "The MPD server could not do this: \(message)"
+        case let .noSongs(name):
+            "No songs found for \(name)."
+        }
+    }
+}
+
+extension AppIntent {
+    /// Runs an MPD command, converting failures into an `IntentError` whose
+    /// message Siri can speak, instead of surfacing a technical error.
+    ///
+    /// Connection failures become `.unreachable`; errors the server reports
+    /// keep its own explanation.
     func command<T: Sendable>(
         _ operation: @Sendable (ConnectionManager<CommandMode>) async throws
             -> T,
     ) async throws -> T {
         do {
             return try await ConnectionManager.command(operation)
+        } catch let error as ConnectionManagerError {
+            switch error {
+            case .protocolViolation, .malformedResponse, .unsupportedOperation:
+                throw IntentError.server(error.localizedDescription)
+            default:
+                throw IntentError.unreachable
+            }
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
-            throw AppIntentError(description: "Could not reach the MPD server")
+            throw IntentError.unreachable
         }
     }
 }

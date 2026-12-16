@@ -6,6 +6,7 @@
 //
 
 import AppIntents
+import CoreSpotlight
 import MPDKit
 
 /// The owner of a playlist, as required by the `.audio.playlist` schema.
@@ -13,6 +14,17 @@ import MPDKit
 enum PlaylistOwner {
     case person(IntentPerson)
     case string(String)
+}
+
+nonisolated extension PlaylistOwner {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation {
+        "Playlist Owner"
+    }
+
+    static let caseDisplayRepresentations: [Cases: DisplayRepresentation] = [
+        .person: "Person",
+        .string: "Name",
+    ]
 }
 
 /// An App Intents entity representing an MPD playlist.
@@ -58,7 +70,30 @@ struct PlaylistEntity {
 
 extension PlaylistEntity: IndexedEntity {}
 
-struct PlaylistEntityQuery: EntityQuery {
+struct PlaylistEntityQuery: IndexedEntityQuery {
+    /// Replaces every indexed playlist with the given ones, so playlists
+    /// deleted on the server stop showing up in Spotlight and Siri.
+    ///
+    /// - Parameter playlists: All playlists currently on the server.
+    static func reindex(_ playlists: [Playlist]) async throws {
+        let index = CSSearchableIndex.default()
+
+        try await index.deleteAppEntities(ofType: PlaylistEntity.self)
+        try await index.indexAppEntities(playlists.map { PlaylistEntity(id: $0.name) })
+    }
+
+    func reindexEntities(for identifiers: [String],
+                         indexDescription _: CSSearchableIndexDescription) async throws
+    {
+        try await CSSearchableIndex.default().indexAppEntities(entities(for: identifiers))
+    }
+
+    func reindexAllEntities(indexDescription _: CSSearchableIndexDescription) async throws {
+        try await Self.reindex(ConnectionManager.command {
+            try await $0.getPlaylists()
+        })
+    }
+
     private func allEntities() async throws -> [PlaylistEntity] {
         try await ConnectionManager.command {
             try await $0.getPlaylists()

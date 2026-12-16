@@ -39,14 +39,14 @@ struct SearchAndPlayIntent: AppIntent, AudioPlaybackIntent {
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let match = try await findMatch() else {
-            return .result(dialog: IntentDialog(stringLiteral: "Found nothing matching '\(query)'"))
+            return .result(dialog: IntentDialog("Found nothing matching '\(query)'"))
         }
 
         try await command {
             try await $0.play(match)
         }
 
-        let dialog = switch match {
+        let dialog: IntentDialog = switch match {
         case let artist as Artist:
             "Playing songs by \(artist.name)"
         case let album as Album:
@@ -57,7 +57,7 @@ struct SearchAndPlayIntent: AppIntent, AudioPlaybackIntent {
             "Playing"
         }
 
-        return .result(dialog: IntentDialog(stringLiteral: dialog))
+        return .result(dialog: dialog)
     }
 
     /// Finds the library item best matching the query.
@@ -129,8 +129,6 @@ struct SearchAndPlayIntent: AppIntent, AudioPlaybackIntent {
             exactly ? $0.folded == query : $0.folded.contains(query)
         }
     }
-
-    static let openAppWhenRun: Bool = false
 
     static var parameterSummary: some ParameterSummary {
         Summary("Search for \(\.$query) and play \(\.$kind)")

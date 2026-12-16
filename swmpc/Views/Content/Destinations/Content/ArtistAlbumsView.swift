@@ -5,6 +5,7 @@
 //  Created by Camille Scholtz on 16/03/2025.
 //
 
+import AppIntents
 import MPDKit
 import SwiftUI
 
@@ -25,6 +26,8 @@ struct ArtistAlbumsView: View {
             ArtistHeaderView(artist: artist, albumCount: albums.count, info: info)
         }
         .mediaRowStyle()
+        // Lets Siri resolve "this artist" while it is on screen.
+        .appEntityIdentifier(EntityIdentifier(for: ArtistEntity.self, identifier: artist.id))
         .task {
             albums = await (try? artist.getAlbums()) ?? []
             info = await ArtistArtworkManager.shared.info(for: artist)

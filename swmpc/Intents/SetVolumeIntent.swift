@@ -11,9 +11,12 @@ import SwiftUI
 
 struct SetVolumeIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Volume"
-    static let description = IntentDescription("Set the playback volume of the MPD server")
+    static let description = IntentDescription(
+        "Sets the output volume of the MPD server to an exact level. This is the server's own volume, separate from this device's volume.",
+        searchKeywords: ["loudness", "louder", "quieter", "mute"],
+    )
 
-    @Parameter(title: "Volume", description: "The volume level (0-100)",
+    @Parameter(title: "Volume", description: "The MPD output volume, in percent from 0 to 100",
                inclusiveRange: (0, 100))
     var volume: Int
 
@@ -22,10 +25,8 @@ struct SetVolumeIntent: AppIntent {
             try await $0.setVolume(volume)
         }
 
-        return .result(dialog: IntentDialog(stringLiteral: "Volume set to \(volume) percent"))
+        return .result(dialog: IntentDialog("Volume set to \(volume) percent"))
     }
-
-    static let openAppWhenRun: Bool = false
 
     static var parameterSummary: some ParameterSummary {
         Summary("Set volume to \(\.$volume) percent")

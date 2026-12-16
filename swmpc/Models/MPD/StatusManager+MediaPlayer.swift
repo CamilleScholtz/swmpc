@@ -5,6 +5,7 @@
 //  Created by Camille Scholtz on 20/12/2025.
 //
 
+import AppIntents
 @preconcurrency import MediaPlayer
 import MPDKit
 
@@ -139,6 +140,8 @@ extension StatusManager {
     /// Call this when the song changes. For state-only changes (play/pause),
     /// use `updateNowPlayingPlaybackState()` instead.
     func updateNowPlayingSong() async {
+        updateRelevantEntities()
+
         guard let song else {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             return
@@ -173,6 +176,28 @@ extension StatusManager {
         MPNowPlayingInfoCenter.default().playbackState = state == .play ?
             .playing : .paused
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
+    }
+
+    /// Tells the system which song, album, and artist are playing, so Siri
+    /// and the system's Now Playing suggestions can offer related music from
+    /// swmpc. Each update replaces the previous one; with nothing playing the
+    /// donation is withdrawn.
+    private func updateRelevantEntities() {
+        let entities: [any AppEntity] = song.map { song in
+            [
+                SongEntity(song: song),
+                AlbumEntity(album: song.album),
+                ArtistEntity(artist: song.album.artist),
+            ]
+        } ?? []
+
+        Task {
+            if entities.isEmpty {
+                try? await RelevantEntities.shared.removeAllEntities(for: .audio(.nowPlaying))
+            } else {
+                try? await RelevantEntities.shared.updateEntities(entities, for: .audio(.nowPlaying))
+            }
+        }
     }
 
     /// Updates only the playback state in the Now Playing info center.

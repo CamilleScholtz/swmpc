@@ -42,11 +42,9 @@ struct FavoriteSongIntent: AppIntent {
         }
 
         return .result(dialog: isFavorited
-            ? IntentDialog(stringLiteral: "Removed \(song.title) from Favorites")
-            : IntentDialog(stringLiteral: "Added \(song.title) to Favorites"))
+            ? IntentDialog("Removed \(song.title) from Favorites")
+            : IntentDialog("Added \(song.title) to Favorites"))
     }
-
-    static let openAppWhenRun: Bool = false
 
     static var parameterSummary: some ParameterSummary {
         Summary("Add or remove the current song from Favorites")
