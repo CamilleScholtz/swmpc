@@ -147,6 +147,36 @@ public extension ConnectionManager where Mode == CommandMode {
         try await run(songsToAdd.map { "\(command) \(escape($0.file))" })
     }
 
+    /// Inserts songs into the queue directly after the current song, so they
+    /// play next.
+    ///
+    /// Songs already in the queue are left where they are. When there is no
+    /// current song, the songs are appended to the end of the queue instead.
+    ///
+    /// - Parameter songs: The songs to insert, in the order they should play.
+    /// - Throws: An error if the underlying command execution fails.
+    func addNext(songs: [Song]) async throws {
+        guard !songs.isEmpty else {
+            return
+        }
+
+        let current = try await getStatusData().song?.position
+        let queued = try await Set(getSongs(from: .queue).map(\.file))
+        let songsToAdd = songs.filter { !queued.contains($0.file) }
+
+        guard !songsToAdd.isEmpty else {
+            return
+        }
+
+        try await run(songsToAdd.enumerated().map { index, song in
+            if let current {
+                "addid \(escape(song.file)) \(Int(current) + 1 + index)"
+            } else {
+                "addid \(escape(song.file))"
+            }
+        })
+    }
+
     /// Removes songs from the specified source (queue or playlist).
     ///
     /// - Parameters:
@@ -275,19 +305,7 @@ public extension ConnectionManager where Mode == CommandMode {
             return
         }
 
-        let songs: [Song]
-        switch media {
-        case let album as Album:
-            songs = try await getSongs(in: album, from: .database)
-        case let artist as Artist:
-            songs = try await getSongs(by: artist)
-        case let song as Song:
-            songs = [song]
-        default:
-            throw ConnectionManagerError.unsupportedOperation(
-                "Only Album, Artist, and Song types are supported for playback",
-            )
-        }
+        let songs = try await getSongs(for: media)
 
         guard !songs.isEmpty else {
             throw ConnectionManagerError.malformedResponse(

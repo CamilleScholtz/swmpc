@@ -136,6 +136,26 @@ public extension ConnectionManager {
         return Array(OrderedSet(albums))
     }
 
+    /// Retrieves the first track of every album, one per album.
+    ///
+    /// Unlike `getAlbums(sort:)`, the result keeps song-level tags such as
+    /// genre, which describe the album as a whole when read from its first
+    /// track.
+    ///
+    /// - Returns: The first track of each album, in database order.
+    /// - Throws: An error if the command fails or the response is malformed.
+    func getAlbumLeadTracks() async throws -> [Song] {
+        let songs = try await query(
+            "find \(filter(key: "track", value: "1"))",
+            as: Song.self,
+        )
+
+        return Array(OrderedDictionary(
+            songs.map { ($0.album.id, $0) },
+            uniquingKeysWith: { first, _ in first },
+        ).values)
+    }
+
     /// Retrieves all albums by a specific artist from the given source.
     ///
     /// Database results are sorted by release date. Queue results are sorted
@@ -299,6 +319,28 @@ public extension ConnectionManager {
             .flatMap { albumSongs in
                 albumSongs.sorted { ($0.disc, $0.track) < ($1.disc, $1.track) }
             }
+    }
+
+    /// Resolves a media item to the songs it contains, in playback order.
+    ///
+    /// - Parameter media: The `Song`, `Album`, or `Artist` to resolve.
+    /// - Returns: The song itself, the songs of the album, or all songs by
+    ///            the artist.
+    /// - Throws: `ConnectionManagerError.unsupportedOperation` for other media
+    ///           types, or an error if the command execution fails.
+    func getSongs(for media: any Mediable) async throws -> [Song] {
+        switch media {
+        case let album as Album:
+            try await getSongs(in: album, from: .database)
+        case let artist as Artist:
+            try await getSongs(by: artist)
+        case let song as Song:
+            [song]
+        default:
+            throw ConnectionManagerError.unsupportedOperation(
+                "Only Album, Artist, and Song types are supported",
+            )
+        }
     }
 
     /// Retrieves all playlists.

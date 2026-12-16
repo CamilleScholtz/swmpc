@@ -934,6 +934,65 @@ struct MPDProtocolTests {
         }
 
         @Test
+        func `Album lead tracks keep one song per album, with its genre`() async throws {
+            try await MPDStub.withServer(replies: [
+                MPDStub.reply(),
+                MPDStub.reply(MPDStub.song("a.flac", album: "Kid A",
+                                           albumArtist: "Radiohead", disc: 1,
+                                           track: 1) + ["Genre: Electronic"]
+                    + MPDStub.song("b.flac", album: "Kid A",
+                                   albumArtist: "Radiohead", disc: 2, track: 1)
+                    + MPDStub.song("c.flac", album: "Amnesiac",
+                                   albumArtist: "Radiohead", track: 1)),
+            ]) { stub in
+                let songs = try await ConnectionManager<CommandMode>.command {
+                    try await $0.getAlbumLeadTracks()
+                }
+
+                #expect(stub.lastCommands == ["find \"(track == '1')\""])
+                #expect(songs.map(\.file) == ["a.flac", "c.flac"])
+                #expect(songs.first?.genre == "Electronic")
+            }
+        }
+
+        @Test
+        func `Songs added next go right after the current song`() async throws {
+            try await MPDStub.withServer(replies: [
+                MPDStub.reply(["state: play"]
+                    + MPDStub.song("a.flac", position: 1, identifier: 9)),
+                MPDStub.reply(),
+                MPDStub.reply(MPDStub.song("a.flac", position: 1)
+                    + MPDStub.song("b.flac", position: 2)),
+                MPDStub.reply(["Id: 10", "Id: 11"]),
+            ]) { stub in
+                try await ConnectionManager<CommandMode>.command {
+                    try await $0.addNext(songs: [song("b.flac"),
+                                                 song("c.flac"),
+                                                 song("d.flac")])
+                }
+
+                #expect(stub.lastCommands == ["addid \"c.flac\" 2",
+                                              "addid \"d.flac\" 3"])
+            }
+        }
+
+        @Test
+        func `Songs added next are appended when nothing is current`() async throws {
+            try await MPDStub.withServer(replies: [
+                MPDStub.reply(["state: stop"]),
+                MPDStub.reply(),
+                MPDStub.reply(),
+                MPDStub.reply(["Id: 1"]),
+            ]) { stub in
+                try await ConnectionManager<CommandMode>.command {
+                    try await $0.addNext(songs: [song("a.flac")])
+                }
+
+                #expect(stub.lastCommands == ["addid \"a.flac\""])
+            }
+        }
+
+        @Test
         func `Adding nothing new sends nothing at all`() async throws {
             try await MPDStub.withServer(replies: [
                 MPDStub.reply(),
