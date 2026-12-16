@@ -7,6 +7,7 @@
 
 import ButtonKit
 import MPDKit
+import SFSafeSymbols
 import SwiftUI
 
 #if os(iOS)
@@ -135,6 +136,9 @@ private struct MediaList: View {
             ForEach(mpd.queue.songs, id: \.id) { song in
                 SongView(for: song, source: .queue)
                     .equatable()
+                    .swipeActions {
+                        RemoveSongButton(song: song, source: .queue)
+                    }
             }
             .reorderable()
             .mediaRowStyle()
@@ -143,6 +147,9 @@ private struct MediaList: View {
                 ForEach(mpd.queue.songs, id: \.id) { song in
                     SongView(for: song, source: .queue)
                         .equatable()
+                        .swipeActions {
+                            RemoveSongButton(song: song, source: .queue)
+                        }
                 }
                 .reorderable()
                 .mediaRowStyle()
@@ -164,6 +171,38 @@ private struct MediaList: View {
                 scrollTarget = ScrollTarget(id: song.id, animated: false)
             }
         #endif
+    }
+}
+
+/// A swipe action that removes a song from the queue or a playlist.
+struct RemoveSongButton: View {
+    let song: Song
+    let source: Source
+
+    /// Called after the song was removed, for views that hold their own copy
+    /// of the songs.
+    var onRemove: (() async -> Void)?
+
+    var body: some View {
+        Button(role: .destructive) {
+            Task {
+                try? await ConnectionManager.command { [song, source] in
+                    try await $0.remove(songs: [song], from: source)
+                }
+
+                await onRemove?()
+            }
+        } label: {
+            Label {
+                Text(title)
+            } icon: {
+                Image(systemSymbol: .trash)
+            }
+        }
+    }
+
+    private var title: LocalizedStringResource {
+        source == .queue ? "Remove from Queue" : "Remove from Playlist"
     }
 }
 

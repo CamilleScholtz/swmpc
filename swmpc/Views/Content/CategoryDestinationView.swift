@@ -407,6 +407,11 @@ struct CategoryPlaylistView: View {
                     ForEach(songs) { song in
                         SongView(for: song, source: navigator.category.source)
                             .equatable()
+                            .swipeActions {
+                                RemoveSongButton(song: song, source: navigator.category.source) {
+                                    self.songs = try? await mpd.playlists.getSongs(for: playlist)
+                                }
+                            }
                     }
                     .reorderable()
                     .mediaRowStyle()

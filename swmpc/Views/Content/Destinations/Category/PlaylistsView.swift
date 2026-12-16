@@ -73,6 +73,24 @@ struct PlaylistsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .swipeActions {
+                        if playlist.name != "Favorites" {
+                            Button("Delete", systemSymbol: .trash, role: .destructive) {
+                                playlistToDelete = playlist
+                            }
+                        }
+                    }
+                    .swipeActions(edge: .leading) {
+                        if playlist.name != "Favorites" {
+                            Button("Rename", systemSymbol: .pencil) {
+                                isRenamingPlaylist = true
+                                playlistName = playlist.name
+                                playlistToRename = playlist
+                                isFocused = true
+                            }
+                            .tint(.accentColor)
+                        }
+                    }
                     .contextMenu {
                         if playlist.name != "Favorites" {
                             Button("Rename Playlist", systemSymbol: .pencil) {
