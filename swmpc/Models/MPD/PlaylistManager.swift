@@ -90,7 +90,8 @@ private nonisolated enum PlaylistSymbolCandidates {
     @ObservationIgnored private let state: StateManager
 
     /// Cached symbol raw values keyed by playlist name, persisted so each
-    /// name is only classified once across launches.
+    /// name is only classified once across launches. An empty value marks a
+    /// name the model could not classify, which keeps the generic symbol.
     @ObservationIgnored private var symbolCache: [String: String]
 
     /// Playlist names currently being classified.
@@ -148,7 +149,9 @@ private nonisolated enum PlaylistSymbolCandidates {
         let (allPlaylists, favorites) = try await fetchPlaylists(on: connection)
 
         playlists = allPlaylists.filter { $0.name != "Favorites" }.map {
-            Playlist(name: $0.name, symbolName: symbolCache[$0.name])
+            Playlist(name: $0.name, symbolName: symbolCache[$0.name].flatMap {
+                $0.isEmpty ? nil : $0
+            })
         }
         self.favorites = favorites
 
@@ -201,8 +204,9 @@ private nonisolated enum PlaylistSymbolCandidates {
     /// the on-device foundation model.
     ///
     /// Does nothing when Apple Intelligence is unavailable on this device;
-    /// playlists then keep the generic fallback symbol. Failed generations
-    /// are left uncached so they are retried on the next call. A renamed
+    /// playlists then keep the generic fallback symbol. Transient failures
+    /// are left uncached so they are retried on the next call; names the
+    /// model will never classify are cached without a symbol. A renamed
     /// playlist naturally gets a fresh symbol for its new name.
     private func assignSymbols() async {
         guard SystemLanguageModel.default.isAvailable else {
@@ -222,7 +226,24 @@ private nonisolated enum PlaylistSymbolCandidates {
         for name in pending {
             let used = Set((playlists ?? []).compactMap(\.symbolName))
 
-            guard let symbol = try? await Self.generateSymbol(for: name, avoiding: used) else {
+            let symbol: String
+            do {
+                symbol = try await Self.generateSymbol(for: name, avoiding: used)
+            } catch let error as LanguageModelError {
+                switch error {
+                case .guardrailViolation, .refusal, .unsupportedLanguageOrLocale,
+                     .contextSizeExceeded, .unsupportedGenerationGuide:
+                    // These fail the same way every time, so remember the
+                    // name (with no symbol) instead of retrying it on every
+                    // load.
+                    symbolCache[name] = ""
+                    UserDefaults.standard.set(symbolCache, forKey: Self.symbolCacheKey)
+                default:
+                    break
+                }
+
+                continue
+            } catch {
                 continue
             }
 
