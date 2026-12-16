@@ -298,8 +298,9 @@ struct SearchFieldsMenu: View {
                 Text("Albums")
             }
         } label: {
-            Image(systemSymbol: .sliderHorizontal3)
+            Label("Search Fields", systemSymbol: .sliderHorizontal3)
             #if os(macOS)
+                .labelStyle(.iconOnly)
                 .foregroundStyle(.secondary)
             #endif
         }

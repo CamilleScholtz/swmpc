@@ -57,7 +57,6 @@ struct ErrorView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding()
-        .ignoresSafeArea()
         .zIndex(999)
         .background(Layout.Colors.systemBackground)
         .task(priority: .medium) {

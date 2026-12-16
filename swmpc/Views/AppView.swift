@@ -197,61 +197,126 @@ struct AppView: View {
 }
 
 #if os(iOS)
+    /// The full-screen player and queue.
+    ///
+    /// In a compact width environment (iPhone, or the outer display of iPhone
+    /// Duo) the player and queue share a single scrolling list. In a regular
+    /// width environment (iPad, or the inner display of iPhone Duo) they sit
+    /// in a split `ArrangementView`, which lays them out side by side or
+    /// stacked depending on orientation, and keeps each on its own side of the
+    /// fold when the device is partially open.
     private struct NowPlayingView: View {
         @Environment(MPD.self) private var mpd
+        @Environment(NavigationManager.self) private var navigator
+        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dismiss) private var dismiss
 
+        private var isConsume: Bool {
+            mpd.status.isConsume ?? false
+        }
+
         var body: some View {
-            GeometryReader { geometry in
-                let showsPlayerBesideQueue = geometry.size.width >= 800
-
-                HStack(spacing: 0) {
-                    if showsPlayerBesideQueue {
-                        VStack {
-                            HStack {
-                                Button("Done") {
-                                    dismiss()
-                                }
-                                .buttonStyle(.glass)
-
-                                Spacer()
-                            }
-                            .padding()
-
-                            ScrollView {
+            NavigationStack {
+                Group {
+                    if horizontalSizeClass == .regular {
+                        ArrangementView {
+                            // Not in a scroll view where it fits, so the
+                            // artwork glow isn't clipped to a hard edge and the
+                            // player sits centered in its pane.
+                            ViewThatFits(in: .vertical) {
                                 DetailView()
-                                    .frame(height: 580)
+                                    .frame(height: Layout.Size.nowPlayingHeight)
+                                    .frame(maxHeight: .infinity)
+
+                                ScrollView {
+                                    DetailView()
+                                        .frame(height: Layout.Size.nowPlayingHeight)
+                                }
+                            }
+                            // The pane's edges meet the queue, so the artwork
+                            // glow fades out within them rather than being cut.
+                            .artworkGlowBounds()
+                            // When stacked, give the player the height it
+                            // needs and leave the rest to the queue.
+                            .splitArrangementFixedLayoutSize(horizontal: false, vertical: true)
+                        } secondary: {
+                            NowPlayingQueueList(showsPlayer: false)
+                        }
+                        .arrangementViewStyle(.split)
+                    } else {
+                        NowPlayingQueueList(showsPlayer: true)
+                    }
+                }
+                .toolbar {
+                    // In a regular width environment the queue has its own
+                    // pane, so its actions move to the toolbar, which iPhone
+                    // Duo places on the vertical axis beside it. Close sits at
+                    // the top. In a compact width environment the cover is
+                    // dismissed by swiping down, and the actions stay in the
+                    // queue header.
+                    if horizontalSizeClass == .regular {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) {
+                                dismiss()
                             }
                         }
-                        .frame(width: min(geometry.size.width * 0.5, 500))
-                    }
 
-                    List {
-                        if !showsPlayerBesideQueue {
-                            Capsule()
-                                .fill(.tertiary)
-                                .frame(width: 64, height: 5)
-                                .frame(maxWidth: .infinity)
-                                .listRowSeparator(.hidden)
-                                .listRowInsets(.init())
-                                .listRowBackground(Color.clear)
+                        ToolbarItemGroup {
+                            AsyncButton(isConsume ? "Disable Consume" : "Enable Consume", systemSymbol: isConsume ? .flameFill : .flame) {
+                                try await ConnectionManager.command {
+                                    try await $0.consume(!isConsume)
+                                }
+                            }
+                            .contentTransition(.symbolEffect(.replace.magic(fallback: .offUp)))
 
-                            DetailView()
-                                .frame(height: 580)
-                                .listRowSeparator(.hidden)
-                                .listRowInsets(.horizontal, Layout.Padding.large)
-                        }
-
-                        QueueView()
-                    }
-                    .reorderContainer(for: Song.self) { difference in
-                        Task {
-                            await difference.perform(on: mpd.queue.songs, in: .queue)
+                            if mpd.queue.songs.isEmpty {
+                                Button("Fill Queue with AI", systemSymbol: IntelligenceManager.symbol) {
+                                    navigator.intelligenceTarget = .queue
+                                }
+                                .disabled(!IntelligenceManager.isEnabled)
+                            } else {
+                                Button("Clear Queue", systemSymbol: .trash) {
+                                    navigator.showClearQueueAlert = true
+                                }
+                            }
                         }
                     }
-                    .mediaListStyle()
+                }
+                .toolbar(horizontalSizeClass == .regular ? .automatic : .hidden, for: .navigationBar)
+            }
+        }
+    }
+
+    private struct NowPlayingQueueList: View {
+        @Environment(MPD.self) private var mpd
+
+        let showsPlayer: Bool
+
+        var body: some View {
+            List {
+                if showsPlayer {
+                    Capsule()
+                        .fill(.tertiary)
+                        .frame(width: 64, height: 5)
+                        .frame(maxWidth: .infinity)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(.init())
+                        .listRowBackground(Color.clear)
+
+                    DetailView()
+                        .frame(height: Layout.Size.nowPlayingHeight)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(.horizontal, Layout.Padding.large)
+                }
+
+                QueueView(isInOwnPane: !showsPlayer)
+            }
+            .reorderContainer(for: Song.self) { difference in
+                Task {
+                    await difference.perform(on: mpd.queue.songs, in: .queue)
                 }
             }
+            .mediaListStyle()
         }
     }
 

@@ -43,6 +43,18 @@ struct CategoryDestinationView: View {
         .navigationTitle(navigator.category.label)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
+        .toolbar {
+            // Settings lives in the system overflow menu so that every
+            // secondary action is in one place, as the HIG asks for iPhone
+            // Duo's vertical bars.
+            ToolbarOverflowMenu {
+                Button {
+                    navigator.showSettingsSheet = true
+                } label: {
+                    Label("Settings", systemSymbol: .gearshape)
+                }
+            }
+        }
         #elseif os(macOS)
         .navigationTitle(navigator.category.label)
         #endif
@@ -152,35 +164,23 @@ private struct CategoryDatabaseView: View {
         }
         #endif
         .toolbar {
-            #if os(iOS)
-                ToolbarItem {
-                    ScrollToCurrentMediaButton {
-                        navigator.clearScrollOffset(for: navigator.category)
-                        scrollToCurrentMedia(animated: true)
-                    }
+            ToolbarItem {
+                ScrollToCurrentMediaButton {
+                    navigator.clearScrollOffset(for: navigator.category)
+                    scrollToCurrentMedia(animated: true)
                 }
+            }
+            .visibilityPriority(.low)
 
-                ToolbarSpacer(.fixed)
+            ToolbarSpacer(.fixed)
 
+            if navigator.category.source.isSortable {
                 ToolbarItem {
                     CategorySortMenu(sort: sort, options: sortOptions, onSelect: selectSort)
                 }
-            #elseif os(macOS)
-                ToolbarItem {
-                    ScrollToCurrentMediaButton {
-                        navigator.clearScrollOffset(for: navigator.category)
-                        scrollToCurrentMedia(animated: true)
-                    }
-                }
+            }
 
-                ToolbarSpacer(.fixed)
-
-                if navigator.category.source.isSortable {
-                    ToolbarItem {
-                        CategorySortMenu(sort: sort, options: sortOptions, onSelect: selectSort)
-                    }
-                }
-
+            #if os(macOS)
                 ToolbarItem {
                     Button {
                         setSearchFieldExpanded(!isSearchFieldExpanded)
@@ -337,56 +337,34 @@ private struct ScrollToCurrentMediaButton: View {
 }
 
 private struct CategorySortMenu: View {
-    @Environment(NavigationManager.self) private var navigator
-
     let sort: MPDKit.SortDescriptor
     let options: [SortOption]
     let onSelect: (SortOption) -> Void
 
     var body: some View {
         Menu {
-            if !options.isEmpty {
-                ForEach(options, id: \.self) { (option: SortOption) in
-                    Button {
-                        onSelect(option)
-                    } label: {
-                        if sort.option == option {
-                            Image(systemSymbol: .checkmark)
-                        }
+            ForEach(options, id: \.self) { (option: SortOption) in
+                Button {
+                    onSelect(option)
+                } label: {
+                    if sort.option == option {
+                        Image(systemSymbol: .checkmark)
+                    }
 
-                        Text(option.label)
+                    Text(option.label)
 
-                        if sort.option == option {
-                            Text(sort.direction.label)
-                        }
+                    if sort.option == option {
+                        Text(sort.direction.label)
                     }
                 }
-
-                #if os(iOS)
-                    Divider()
-                #endif
             }
-
-            #if os(iOS)
-                Button {
-                    navigator.showSettingsSheet = true
-                } label: {
-                    Label("Settings", systemSymbol: .gearshape)
-                }
-            #endif
         } label: {
-            #if os(iOS)
-                Image(systemSymbol: .ellipsis)
-            #elseif os(macOS)
-                Image(systemSymbol: .line3HorizontalDecrease)
-            #endif
+            // A title alongside the symbol lets the system pick the right
+            // representation when bars sit on the vertical axis or the item
+            // moves into the overflow menu.
+            Label("Sort", systemSymbol: .line3HorizontalDecrease)
         }
         .menuIndicator(.hidden)
-        #if os(iOS)
-            .accessibilityLabel(Text("More Options"))
-        #elseif os(macOS)
-            .accessibilityLabel(Text("Sort"))
-        #endif
     }
 }
 

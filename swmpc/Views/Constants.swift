@@ -41,6 +41,9 @@ public enum Layout {
 
         #if os(iOS)
             public static let artworkWidth: CGFloat = 300
+
+            /// The height of the player in the full-screen Now Playing view.
+            public static let nowPlayingHeight: CGFloat = 580
         #elseif os(macOS)
             public static let artworkWidth: CGFloat = 250
         #endif

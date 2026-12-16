@@ -113,23 +113,7 @@ struct PlaylistsView: View {
                     isCreatingPlaylist = true
                 }
             }
-
-            ToolbarSpacer(.fixed)
-
-            ToolbarItem {
-                Menu {
-                    Button {
-                        navigator.showSettingsSheet = true
-                    } label: {
-                        Label("Settings", systemSymbol: .gearshape)
-                    }
-                } label: {
-                    Image(systemSymbol: .ellipsis)
-                }
-                .accessibilityLabel(Text("More Options"))
-            }
-
-            ToolbarSpacer(.fixed)
+            .visibilityPriority(.high)
         }
         .alert("New Playlist", isPresented: $isCreatingPlaylist) {
             TextField("Playlist Name", text: $playlistName)

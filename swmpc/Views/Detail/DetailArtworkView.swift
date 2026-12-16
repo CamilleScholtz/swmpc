@@ -101,6 +101,55 @@ struct DetailArtworkView: View, Equatable {
     }
 }
 
+extension NamedCoordinateSpace {
+    /// The area the artwork glow fades out within.
+    static let artworkGlowBounds = NamedCoordinateSpace.named("artworkGlowBounds")
+}
+
+extension View {
+    /// Fades the artwork glow out toward this view's edges.
+    ///
+    /// Use this on a container whose edges sit inside the display, such as a
+    /// pane beside other content, so the glow fades softly instead of being
+    /// cut off. Without it, the glow runs to the edges of the display.
+    ///
+    /// - Returns: A view that bounds the artwork glow of its descendants.
+    func artworkGlowBounds() -> some View {
+        coordinateSpace(.artworkGlowBounds)
+            .environment(\.boundsArtworkGlow, true)
+    }
+}
+
+private extension EnvironmentValues {
+    @Entry var boundsArtworkGlow = false
+}
+
+/// Fades the glow out toward the edges of the `artworkGlowBounds` coordinate
+/// space, when an ancestor sets one with `artworkGlowBounds()`.
+private struct GlowBoundsFadeModifier: ViewModifier {
+    @Environment(\.boundsArtworkGlow) private var boundsArtworkGlow
+
+    private static let feather: CGFloat = 48
+
+    func body(content: Content) -> some View {
+        if boundsArtworkGlow {
+            content.mask {
+                GeometryReader { proxy in
+                    if let bounds = proxy.bounds(of: .artworkGlowBounds) {
+                        Rectangle()
+                            .frame(width: max(bounds.width - Self.feather * 2, 0),
+                                   height: max(bounds.height - Self.feather * 2, 0))
+                            .position(x: bounds.midX, y: bounds.midY)
+                            .blur(radius: Self.feather)
+                    }
+                }
+            }
+        } else {
+            content
+        }
+    }
+}
+
 private struct ShadowGradientView: View {
     let artwork: Artwork?
 
@@ -156,6 +205,7 @@ private struct ShadowGradientView: View {
         #if os(iOS)
         .offset(y: -Layout.Padding.large)
         #endif
+        .modifier(GlowBoundsFadeModifier())
         .animation(.easeInOut(duration: 0.6), value: colors)
         .task(id: artwork) {
             guard let image = artwork?.image else {

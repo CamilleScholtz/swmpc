@@ -16,11 +16,20 @@ import SwiftUI
 struct QueueView: View {
     @Environment(MPD.self) private var mpd
 
+    #if os(iOS)
+        /// Whether the queue fills its own pane beside the player, rather than
+        /// sitting below it in the same list. In its own pane the header has
+        /// no separator above it, and the queue actions live in the toolbar
+        /// instead.
+        var isInOwnPane = false
+    #endif
+
     var body: some View {
         #if os(iOS)
             Group {
-                QueueHeaderView()
+                QueueHeaderView(showsActions: !isInOwnPane)
                     .listRowSeparator(.visible)
+                    .listRowSeparator(isInOwnPane ? .hidden : .visible, edges: .top)
                     .listRowInsets(.horizontal, Layout.Padding.large)
 
                 if mpd.queue.songs.isEmpty {
@@ -48,6 +57,8 @@ struct QueueView: View {
         @Environment(MPD.self) private var mpd
         @Environment(NavigationManager.self) private var navigator
 
+        let showsActions: Bool
+
         @State private var feedback = ActionFeedback()
 
         private var isConsume: Bool {
@@ -61,45 +72,51 @@ struct QueueView: View {
 
                 Spacer()
 
-                GlassEffectContainer {
-                    HStack(spacing: Layout.Spacing.medium) {
-                        AsyncButton {
-                            let value = !isConsume
-                            feedback.play(.selection(value ? .on : .off))
+                if showsActions {
+                    actions
+                }
+            }
+        }
 
-                            try await ConnectionManager.command {
-                                try await $0.consume(value)
-                            }
+        private var actions: some View {
+            GlassEffectContainer {
+                HStack(spacing: Layout.Spacing.medium) {
+                    AsyncButton {
+                        let value = !isConsume
+                        feedback.play(.selection(value ? .on : .off))
+
+                        try await ConnectionManager.command {
+                            try await $0.consume(value)
+                        }
+                    } label: {
+                        Image(systemSymbol: isConsume ? .flameFill : .flame)
+                            .contentTransition(.symbolEffect(.replace.magic(fallback: .offUp)))
+                            .animation(.snappy(duration: 0.25), value: mpd.status.isConsume)
+                    }
+                    .accessibilityLabel(Text("Consume"))
+                    .accessibilityValue(isConsume ? Text("On") : Text("Off"))
+                    .accessibilityAddTraits(isConsume ? .isSelected : [])
+
+                    if !mpd.queue.songs.isEmpty {
+                        Button {
+                            navigator.showClearQueueAlert = true
                         } label: {
-                            Image(systemSymbol: isConsume ? .flameFill : .flame)
-                                .contentTransition(.symbolEffect(.replace.magic(fallback: .offUp)))
-                                .animation(.snappy(duration: 0.25), value: mpd.status.isConsume)
+                            Image(systemSymbol: .trash)
                         }
-                        .accessibilityLabel(Text("Consume"))
-                        .accessibilityValue(isConsume ? Text("On") : Text("Off"))
-                        .accessibilityAddTraits(isConsume ? .isSelected : [])
-
-                        if !mpd.queue.songs.isEmpty {
-                            Button {
-                                navigator.showClearQueueAlert = true
-                            } label: {
-                                Image(systemSymbol: .trash)
-                            }
-                            .accessibilityLabel(Text("Clear Queue"))
-                        } else {
-                            Button {
-                                navigator.intelligenceTarget = .queue
-                            } label: {
-                                Image(systemSymbol: IntelligenceManager.symbol)
-                            }
-                            .disabled(!IntelligenceManager.isEnabled)
-                            .accessibilityLabel(Text("Fill Queue with AI"))
+                        .accessibilityLabel(Text("Clear Queue"))
+                    } else {
+                        Button {
+                            navigator.intelligenceTarget = .queue
+                        } label: {
+                            Image(systemSymbol: IntelligenceManager.symbol)
                         }
+                        .disabled(!IntelligenceManager.isEnabled)
+                        .accessibilityLabel(Text("Fill Queue with AI"))
                     }
                 }
-                .buttonStyle(.glass)
-                .actionFeedback(feedback)
             }
+            .buttonStyle(.glass)
+            .actionFeedback(feedback)
         }
     }
 #endif
