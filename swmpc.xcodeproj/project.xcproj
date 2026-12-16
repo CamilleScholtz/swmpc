@@ -47,9 +47,9 @@
       "path": "Packages/Shared",
     }, {
       "kind": "remote",
-      "repository": "https://github.com/huggingface/AnyLanguageModel",
+      "repository": "https://github.com/apple/foundation-models-utilities",
       "version": {
-        "up-to-next-major-version": "1.4.1",
+        "up-to-next-major-version": "1.1.0",
       },
     },
   ],
@@ -137,8 +137,8 @@
           "product-name": "Shared",
           "build-phase": { "build-phase": "frameworks" },
         }, {
-          "package": "AnyLanguageModel",
-          "product-name": "AnyLanguageModel",
+          "package": "foundation-models-utilities",
+          "product-name": "FoundationModelsUtilities",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "ButtonKit",

@@ -5,52 +5,110 @@
 //  Created by Camille Scholtz on 12/07/2026.
 //
 
+import Foundation
 import FoundationModels
 
-/// Response structure for playlists generated through Private Cloud Compute.
+/// Status, quota, and error helpers for Apple's server-side foundation model
+/// on Private Cloud Compute.
 ///
-/// Mirrors `IntelligenceResponse`, but uses the FoundationModels `@Generable`
-/// macro. It lives in this file — which does not import AnyLanguageModel — so
-/// the macro does not clash with the AnyLanguageModel macro of the same name.
-@Generable
-private nonisolated struct PrivateCloudComputeResponse {
-    /// Array of album names in "Artist - Album" format.
-    @Guide(description: "Album names copied verbatim from the user's provided list, in 'Artist - Album' format, ordered for playback")
-    var playlist: [String]
-}
-
-/// Generates playlists using Apple's server-side foundation model via Private
-/// Cloud Compute.
+/// Generation itself goes through the shared session path in
+/// `IntelligenceManager` (see `IntelligenceProvider.makeModel()`).
 ///
 /// Requires the `com.apple.developer.private-cloud-compute` entitlement and a
 /// device that supports Apple Intelligence. No API token is needed.
 nonisolated enum PrivateCloudCompute {
-    private static let model = PrivateCloudComputeLanguageModel()
-
-    /// Whether the device and system are ready to serve PCC requests.
-    static var isAvailable: Bool {
-        model.isAvailable
+    /// Whether Private Cloud Compute can serve a request right now.
+    enum Status {
+        case available
+        /// The device does not support Apple Intelligence.
+        case deviceNotEligible
+        /// Apple Intelligence is turned off, or its assets are not ready yet.
+        case systemNotReady
+        /// The daily request quota is used up until `resetDate`.
+        case quotaReached(resetDate: Date?)
     }
 
-    /// Generates a playlist by prompting the Private Cloud Compute model.
+    private static let model = PrivateCloudComputeLanguageModel()
+
+    /// The current availability of the model, including its quota.
+    static var status: Status {
+        switch model.availability {
+        case .available:
+            let quota = model.quotaUsage
+            return quota.isLimitReached ? .quotaReached(resetDate: quota.resetDate) : .available
+        case .unavailable(.deviceNotEligible):
+            return .deviceNotEligible
+        case .unavailable:
+            return .systemNotReady
+        }
+    }
+
+    /// Whether the device and system are ready, and quota remains.
+    static var isAvailable: Bool {
+        if case .available = status {
+            true
+        } else {
+            false
+        }
+    }
+
+    /// The size of the model's context window, in tokens.
+    static var contextSize: Int {
+        get async throws {
+            try await model.contextSize
+        }
+    }
+
+    /// Shows the system's offer to raise the request quota, when there is
+    /// one.
+    @MainActor
+    static func suggestLimitIncrease() {
+        model.quotaUsage.limitIncreaseSuggestion?.show()
+    }
+
+    /// Whether the system currently offers a way to raise the request quota.
+    static var canSuggestLimitIncrease: Bool {
+        model.quotaUsage.limitIncreaseSuggestion != nil
+    }
+
+    /// Translates a FoundationModels error into an `IntelligenceManagerError`
+    /// whose message tells the user what went wrong.
     ///
-    /// - Parameters:
-    ///   - instructions: System instructions for the model.
-    ///   - prompt: The user prompt containing the playlist description and
-    ///             available albums.
-    /// - Returns: Array of album names in "Artist - Album" format.
-    /// - Throws: `PrivateCloudComputeLanguageModel.Error` or generation errors.
-    static func generatePlaylist(instructions: String, prompt: String) async throws -> [String] {
-        let session = LanguageModelSession(
-            model: model,
-            instructions: Instructions(instructions),
-        )
-
-        let response = try await session.respond(
-            to: Prompt(prompt),
-            generating: PrivateCloudComputeResponse.self,
-        )
-
-        return response.content.playlist
+    /// - Parameter error: An error thrown while generating.
+    /// - Returns: The matching `IntelligenceManagerError`, or `nil` when the
+    ///            error is not a FoundationModels error this app handles.
+    ///            Errors from `ChatCompletionsLanguageModel` are translated
+    ///            by `IntelligenceManagerError.translate(_:)`.
+    static func translate(_ error: any Error) -> IntelligenceManagerError? {
+        switch error {
+        case let error as PrivateCloudComputeLanguageModel.Error:
+            switch error {
+            case .networkFailure:
+                .network
+            case let .quotaLimitReached(info):
+                .quotaReached(resetDate: info.resetDate)
+            case .serviceUnavailable:
+                .serviceUnavailable
+            @unknown default:
+                nil
+            }
+        case let error as LanguageModelError:
+            switch error {
+            case let .contextSizeExceeded(info):
+                .contextSizeExceeded(contextSize: info.contextSize, tokenCount: info.tokenCount)
+            case .rateLimited:
+                .rateLimited
+            case .guardrailViolation, .refusal:
+                .refused
+            case .unsupportedLanguageOrLocale:
+                .unsupportedLanguage
+            case .timeout:
+                .timeout
+            default:
+                nil
+            }
+        default:
+            nil
+        }
     }
 }

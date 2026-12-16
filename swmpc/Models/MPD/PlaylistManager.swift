@@ -14,10 +14,6 @@ import Observation
 import SFSafeSymbols
 
 /// Response structure for playlist symbol assignment.
-///
-/// Lives in this file — which does not import AnyLanguageModel — so the
-/// FoundationModels `@Generable` macro does not clash with the
-/// AnyLanguageModel macro of the same name.
 @Generable
 private nonisolated struct PlaylistSymbolResponse {
     @Guide(description: "The SF Symbol that best fits the playlist name", .anyOf(PlaylistSymbolCandidates.valid))

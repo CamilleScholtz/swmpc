@@ -5,7 +5,6 @@
 //  Created by Camille Scholtz on 16/03/2025.
 //
 
-import ButtonKit
 import MPDKit
 import SFSafeSymbols
 import SwiftUI
@@ -23,6 +22,13 @@ struct IntelligenceView: View {
     @State private var prompt = ""
     @State private var isLoading = false
     @State private var error: Error?
+
+    /// The running generation, kept so Cancel can stop it.
+    @State private var generation: Task<Void, Never>?
+    /// The library, fetched while the user is still typing.
+    @State private var library: Task<[Song], any Error>?
+    /// The albums the model has chosen so far.
+    @State private var chosenAlbums: [String] = []
 
     @State private var loadingSentence: LocalizedStringResource = "…"
     @State private var colorOffset: CGFloat = 0
@@ -126,20 +132,36 @@ struct IntelligenceView: View {
             if isLoading {
                 Spacer()
 
-                Text(loadingSentence)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .contentTransition(.numericText())
-                    .padding(.horizontal)
-                    .task {
-                        while !Task.isCancelled {
-                            try? await Task.sleep(for: .seconds(1.5))
-                            loadingSentence = loadingSentences.randomElement() ?? "…"
-                        }
+                Group {
+                    if let album = chosenAlbums.last {
+                        Text("Picked \(album)")
+                            .lineLimit(2)
+                            .id(chosenAlbums.count)
+                            .transition(.blurReplace)
+                    } else {
+                        Text(loadingSentence)
+                            .contentTransition(.numericText())
+                            .task {
+                                while !Task.isCancelled {
+                                    try? await Task.sleep(for: .seconds(1.5))
+                                    loadingSentence = loadingSentences.randomElement() ?? "…"
+                                }
+                            }
                     }
+                }
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
+                .animation(.smooth, value: chosenAlbums.count)
 
                 Spacer()
+
+                Button("Cancel", role: .cancel) {
+                    generation?.cancel()
+                }
+                .buttonStyle(.bordered)
+                .keyboardShortcut(.cancelAction)
             } else {
                 VStack(spacing: Layout.Spacing.small) {
                     Text("I want to listen to…")
@@ -166,23 +188,12 @@ struct IntelligenceView: View {
                     .buttonStyle(.bordered)
                     .keyboardShortcut(.cancelAction)
 
-                    AsyncButton(role: .confirm) {
-                        isLoading = true
-                        error = nil
-
-                        do {
-                            try await IntelligenceManager.fill(target: target, prompt: prompt)
-                            dismiss()
-                        } catch {
-                            self.error = error
-                        }
-
-                        isLoading = false
+                    Button(role: .confirm) {
+                        generate()
                     } label: {
                         Text(actionButtonTitle)
                     }
                     .buttonStyle(.borderedProminent)
-                    .asyncButtonStyle(.pulse)
                     .keyboardShortcut(.defaultAction)
                     .disabled(prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
@@ -217,6 +228,9 @@ struct IntelligenceView: View {
                 .ignoresSafeArea()
             }
             .task {
+                library = Task { try await IntelligenceManager.fetchLibrary() }
+                IntelligenceManager.prewarm()
+
                 loadingSentence = loadingSentences.randomElement() ?? "…"
 
                 try? await Task.sleep(for: .milliseconds(100))
@@ -229,10 +243,53 @@ struct IntelligenceView: View {
                 }
             }
             .animation(.spring, value: isLoading)
-            .alert("Something went wrong", item: $error) { _ in
+            .onDisappear {
+                generation?.cancel()
+            }
+            .alert("Something went wrong", item: $error) { error in
+                if case .quotaReached? = error as? IntelligenceManagerError,
+                   PrivateCloudCompute.canSuggestLimitIncrease
+                {
+                    Button("Increase Limit") {
+                        PrivateCloudCompute.suggestLimitIncrease()
+                    }
+                }
+
                 Button("OK", role: .cancel) {}
             } message: { error in
                 Text(error.localizedDescription)
             }
+    }
+
+    /// Starts generating, streaming the model's picks into the sheet.
+    private func generate() {
+        isLoading = true
+        error = nil
+        chosenAlbums = []
+
+        generation = Task {
+            do {
+                let library = try? await library?.value
+
+                try await IntelligenceManager.fill(
+                    target: target, prompt: prompt, library: library,
+                    onAlbums: { albums in
+                        Task { @MainActor in
+                            chosenAlbums = albums.map {
+                                $0.components(separatedBy: " | ").first ?? $0
+                            }
+                        }
+                    },
+                )
+                dismiss()
+            } catch is CancellationError {
+                // Cancelled by the user; return to the description.
+            } catch {
+                self.error = error
+            }
+
+            isLoading = false
+            generation = nil
+        }
     }
 }

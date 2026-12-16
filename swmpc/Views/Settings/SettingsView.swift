@@ -515,10 +515,15 @@ struct SettingsView: View {
                 Toggle("Use your own model", isOn: usesOwnModel)
             } footer: {
                 if provider == .apple {
-                    if PrivateCloudCompute.isAvailable {
+                    switch PrivateCloudCompute.status {
+                    case .available:
                         Text("Powers smart playlist and queue generation. Apple Intelligence uses Private Cloud Compute and requires no API token.")
-                    } else {
+                    case .deviceNotEligible:
                         Text("Apple Intelligence is not available on this device.")
+                    case .systemNotReady:
+                        Text("Apple Intelligence is turned off or still setting up. Turn it on in Settings to generate playlists.")
+                    case .quotaReached:
+                        Text("You have reached the Apple Intelligence limit for now. Try again later, or use your own model.")
                     }
                 }
             }
