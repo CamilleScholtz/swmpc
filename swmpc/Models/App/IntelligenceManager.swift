@@ -187,11 +187,11 @@ nonisolated enum IntelligenceProvider: String, Identifiable, CaseIterable {
     var defaultModel: String {
         switch self {
         case .apple: ""
-        case .openAI: "gpt-5-mini"
-        case .anthropic: "claude-haiku-4-5"
-        case .gemini: "gemini-3.1-flash-lite"
-        case .openRouter: "google/gemini-3.1-flash-lite"
-        case .grok: "grok-4.6"
+        case .openAI: "gpt-6-luna"
+        case .anthropic: "claude-haiku-5-5"
+        case .gemini: "gemini-3.5-flash-lite"
+        case .openRouter: "google/gemini-3.5-flash-lite"
+        case .grok: "grok-4.3"
         case .custom: ""
         }
     }
