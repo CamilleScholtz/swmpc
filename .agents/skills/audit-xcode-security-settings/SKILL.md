@@ -1,6 +1,6 @@
 ---
 name: audit-xcode-security-settings
-description: "Audit and enable security-oriented Xcode build settings, compiler warnings, static analysis, and Enhanced Security features."
+description: "Audit and enable security-related Xcode build settings: compiler warnings, static analyzer checkers, Enhanced Security hardening for C, C++, Objective-C and Swift."
 ---
 # Audit Xcode Security Settings
 
@@ -8,20 +8,15 @@ Assess an Xcode project's security posture and progressively enable security bui
 
 ## Tool Preferences
 
-When Xcode MCP tools (`XcodeGlob`, `XcodeGrep`, `XcodeRead`, etc.) are available, prefer them.
-
-In standard CLI environments without Xcode MCP:
-- Inspect build settings via:
-  `xcodebuild -scheme <scheme> -destination 'generic/platform=macOS' -showBuildSettings -json | python3 .agents/skills/audit-xcode-security-settings/scripts/filter_build_settings.py --unhardened-only`
-- Use standard CLI tools (`rg`, `fd`, `read`, `edit`).
+When XcodeGlob, XcodeGrep, XcodeRead, XcodeLS, and XcodeUpdate tools are available, ALWAYS use them. Do not fall back to Bash filesystem tools (`ls`, `find`, `cat`, `grep`) to learn about the project. They trigger extra permission prompts and bypass project scoping.
 
 **Tool names may carry an MCP server prefix.** These tools are hosted by an MCP server whose name varies by environment (`xcode-mcp`, `xcode-tools`, `xcode`, etc.), so their fully qualified names look like `mcp__<server>__XcodeGlob`. Some harnesses register short aliases (just `XcodeGlob`); others only expose the prefixed form. Do not hardcode a specific server name. On the first call, use whichever form the available-tool registry advertises — look up the prefix once, then reuse it for the rest of the session. If a short-name call fails with an unknown-tool error, do not guess at the prefix: look it up in the registry and retry with the full name.
 
-- **XcodeGlob** for file discovery (when Xcode MCP is available)
-- **XcodeGrep** for content search (when Xcode MCP is available)
-- **XcodeRead** for file contents (when Xcode MCP is available)
-- **XcodeLS** for directory listing (when Xcode MCP is available)
-- **XcodeUpdate** for in-place edits of project-registered text files (xcconfig files, source files) — same `filePath` / `oldString` / `newString` (+ optional `replaceAll`) signature as the built-in `Edit` tool, but accepts Xcode workspace-relative paths. prefer XcodeUpdate when using Xcode MCP. **Do not** use `XcodeUpdate` / `Edit` / `plutil` to add or update `.entitlements` keys — use `AddEntitlement`.
+- **XcodeGlob** for file discovery — `find` is forbidden for files inside the project.
+- **XcodeGrep** for content search — `grep`/`rg` is forbidden for files inside the project.
+- **XcodeRead** for file contents — `cat`/`Read` is forbidden for files registered in the project.
+- **XcodeLS** for directory listing — `ls` is forbidden for any path inside the project.
+- **XcodeUpdate** for in-place edits of project-registered text files (xcconfig files, source files) — same `filePath` / `oldString` / `newString` (+ optional `replaceAll`) signature as the built-in `Edit` tool, but accepts Xcode workspace-relative paths. `Edit` is forbidden for files registered in the project. **Do not** use `XcodeUpdate` / `Edit` / `plutil` to add or update `.entitlements` keys — use `AddEntitlement`.
 - **AddEntitlement** for adding or updating a target's entitlements — pass `targetName`, `entitlementKey`, `entitlementValueType` (`bool` / `string` / `int` / `stringArray` / `dictionary`), and the value. Always prefer it for entitlement changes; it adds or updates only and cannot remove keys.
 - **XcodeListTargets** for enumerating targets — do not parse `project.pbxproj` manually. Returns each target's `PRODUCT_TYPE_IDENTIFIER` and role flags (`IS_AGGREGATE`, `IS_TEST_TARGET`, `IS_APP_EXTENSION`, `SUPPORTS_HOSTING_TESTS`) directly.
 
