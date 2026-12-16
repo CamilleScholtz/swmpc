@@ -51,8 +51,8 @@ If you built it yourself and still want to chip in, you can [sponsor me on GitHu
 
 ## Requirements
 
-- macOS 27.1 or later
-- iOS 27.1 or later
+- macOS 27.3 or later
+- iOS 27.3 or later
 - A server speaking MPD protocol 0.21 or later
 
 

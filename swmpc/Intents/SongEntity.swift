@@ -16,31 +16,31 @@ struct SongEntity {
 
     let id: String
 
-    @Property(title: "Title")
+    @Property(title: "Title", description: "The song's title, as tagged")
     var title: String
 
-    @Property(title: "Artist")
+    @Property(title: "Artist", description: "The name of the song's artist, as tagged, such as Daft Punk")
     var artistName: String
 
-    @Property(title: "Artists")
+    @Property(title: "Artists", description: "The song's artist, as an artist that other actions accept")
     var artists: [ArtistEntity]
 
-    @Property(title: "Album")
+    @Property(title: "Album", description: "The title of the album the song is on, if it is tagged with one")
     var albumTitle: String?
 
-    @Property(title: "Album Details")
+    @Property(title: "Album Details", description: "The album the song is on, as an album that other actions accept")
     var album: AlbumEntity?
 
-    @Property(title: "Composer")
+    @Property(title: "Composer", description: "The name of the song's composer, if it is tagged with one")
     var composerName: String?
 
-    @Property(title: "Composers")
+    @Property(title: "Composers", description: "The song's composers, as artists that other actions accept")
     var composers: [ArtistEntity]
 
-    @Property(title: "ISRC")
+    @Property(title: "ISRC", description: "The song's International Standard Recording Code, such as USRC17607839")
     var internationalStandardRecordingCode: String?
 
-    @Property(title: "Duration")
+    @Property(title: "Duration", description: "Length of the song in seconds, such as 215.5")
     var duration: Double
 
     init(song: Song) {

@@ -15,7 +15,7 @@ struct ArtistEntity {
 
     let id: String
 
-    @Property(title: "Name")
+    @Property(title: "Name", description: "The artist's name, as tagged, such as Radiohead")
     var name: String
 
     init(artist: Artist) {

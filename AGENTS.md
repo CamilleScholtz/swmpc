@@ -1,6 +1,6 @@
 # swmpc
 
-Native MPD (Music Player Daemon) client for macOS and iOS (macOS 27.1+, iOS 27.1+).
+Native MPD (Music Player Daemon) client for macOS and iOS (macOS 27.3+, iOS 27.3+).
 
 ## Project Structure
 

@@ -15,16 +15,16 @@ struct AlbumEntity {
 
     let id: String
 
-    @Property(title: "Title")
+    @Property(title: "Title", description: "The album's title, as tagged")
     var title: String
 
-    @Property(title: "Artist")
+    @Property(title: "Artist", description: "The name of the album's artist, as tagged, such as Radiohead")
     var artistName: String
 
-    @Property(title: "Artists")
+    @Property(title: "Artists", description: "The album's artist, as an artist that other actions accept")
     var artists: [ArtistEntity]
 
-    @Property(title: "UPC")
+    @Property(title: "UPC", description: "The album's Universal Product Code, the number under its barcode, such as 724384260958")
     var universalProductCode: String?
 
     init(album: Album) {

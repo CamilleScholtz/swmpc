@@ -37,16 +37,16 @@ struct PlaylistEntity {
 
     let id: String
 
-    @Property(title: "Title")
+    @Property(title: "Title", description: "The playlist's name on the MPD server, such as Road Trip")
     var title: String
 
-    @Property(title: "Owner")
+    @Property(title: "Owner", description: "Who owns the playlist. Always empty, because MPD doesn't record playlist owners")
     var owner: PlaylistOwner?
 
-    @Property(title: "Curated for Me")
+    @Property(title: "Curated for Me", description: "Whether a service generated the playlist for the person. Always false, because MPD playlists are made by people")
     var curatedForMe: Bool?
 
-    @Property(title: "Created by Me")
+    @Property(title: "Created by Me", description: "Whether the person made the playlist. Always true, because MPD playlists belong to whoever uses the server")
     var createdByMe: Bool?
 
     init(id: String) {
