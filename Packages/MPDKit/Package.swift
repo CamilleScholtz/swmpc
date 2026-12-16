@@ -15,7 +15,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/apple/swift-collections.git", from: "1.7.6"),
+        .package(url: "https://github.com/apple/swift-collections.git", from: "1.7.7"),
     ],
     targets: [
         .target(
