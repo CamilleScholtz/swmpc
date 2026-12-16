@@ -224,7 +224,24 @@ struct AlbumSongsView: View {
                             isHovering = value
                         }
                         .animation(.interactiveSpring, value: isHovering)
+                        // The play button only appears on hover, so offer
+                        // the same action to keyboard, VoiceOver, and touch.
+                        .accessibilityAction(named: Text("Play \(album.title)")) {
+                            Task {
+                                try? await ConnectionManager.command {
+                                    try await $0.play(album)
+                                }
+                            }
+                        }
                         .contextMenu {
+                            AsyncButton("Play", systemSymbol: .playFill) {
+                                try await ConnectionManager.command {
+                                    try await $0.play(album)
+                                }
+                            }
+
+                            Divider()
+
                             ContextMenuView(for: album)
                         }
 

@@ -338,6 +338,17 @@ struct SettingsView: View {
                     .onHover { hovering in
                         isHovering = hovering
                     }
+                    // The Edit button only appears on hover, so offer it
+                    // where keyboard, VoiceOver, and touch users can reach
+                    // it too.
+                    .contextMenu {
+                        Button("Edit Server") {
+                            onEdit()
+                        }
+                    }
+                    .accessibilityAction(named: Text("Edit Server")) {
+                        onEdit()
+                    }
                 #endif
             }
         }
