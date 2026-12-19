@@ -91,6 +91,15 @@ import WidgetKit
     /// The background task that updates elapsed time during playback.
     @ObservationIgnored private var trackingTask: Task<Void, Never>?
 
+    @ObservationIgnored var nowPlayingArtworkTask: Task<Void, Never>?
+    @ObservationIgnored private var needsNowPlayingRefresh = false
+
+    func cancelNowPlayingArtwork() {
+        nowPlayingArtworkTask?.cancel()
+        nowPlayingArtworkTask = nil
+        needsNowPlayingRefresh = true
+    }
+
     /// The start time used for calculating elapsed time.
     @ObservationIgnored private var startTime: Date?
 
@@ -168,14 +177,15 @@ import WidgetKit
             }
         }
 
-        if song.update(to: data.song) {
+        if song.update(to: data.song) || needsNowPlayingRefresh {
+            needsNowPlayingRefresh = false
             #if os(macOS)
                 AppDelegate.shared?.setStatusItemTitle()
             #endif
 
             WidgetCenter.shared.reloadAllTimelines()
 
-            await updateNowPlayingSong()
+            updateNowPlayingSong()
         }
 
         _ = volume.update(to: data.volume)

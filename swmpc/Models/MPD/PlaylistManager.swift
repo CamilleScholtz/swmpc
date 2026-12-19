@@ -147,6 +147,7 @@ private nonisolated enum PlaylistSymbolCandidates {
         async throws
     {
         let (allPlaylists, favorites) = try await fetchPlaylists(on: connection)
+        try Task.checkCancellation()
 
         playlists = allPlaylists.filter { $0.name != "Favorites" }.map {
             Playlist(name: $0.name, symbolName: symbolCache[$0.name].flatMap {

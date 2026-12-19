@@ -73,6 +73,9 @@ import OSLog
 
     @ObservationIgnored private var networkUnavailable = false
 
+    private let playbackRefresh = RefreshWorker()
+    private let libraryRefresh = RefreshWorker()
+
     init() {
         database = DatabaseManager(state: state)
         queue = QueueManager()
@@ -94,7 +97,7 @@ import OSLog
     func reinitialize() {
         updateLoopTask?.cancel()
         resyncTask?.cancel()
-        queue.invalidate()
+        cancelRefreshes()
 
         if let connection {
             self.connection = nil
@@ -114,9 +117,8 @@ import OSLog
     /// Intended for when the app returns to the foreground: while the app was
     /// suspended, the idle connection may have died without the socket ever
     /// reporting it, leaving the update loop parked on a read that never
-    /// completes. The managers are refreshed over a single command connection
-    /// first, so the UI is current immediately, then the idle connection is
-    /// probed — and replaced outright if it fails to answer.
+    /// completes. Schedule refreshes independently so neither a large queue
+    /// nor a dead command connection delays the idle probe.
     ///
     /// Without a connection the update loop is still trying to establish
     /// one, possibly deep into a timeout or backoff against a network that
@@ -130,13 +132,7 @@ import OSLog
             return
         }
 
-        try? await ConnectionManager.command { [self] command in
-            guard await self.connection === connection else { return }
-            try await performUpdates(for: [.player, .queue, .playlists, .output],
-                                     on: command)
-        }
-
-        guard !Task.isCancelled, self.connection === connection else { return }
+        scheduleUpdates(for: [.player, .queue, .playlists, .output])
         let isAlive = await connection.probe()
 
         guard !Task.isCancelled, !isAlive, self.connection === connection else {
@@ -230,13 +226,13 @@ import OSLog
                 self.connection = connection
                 state.protocolVersion = version
                 observeStates(states, of: connection)
-                try await performUpdates(for: Self.subsystems, on: connection)
+                scheduleUpdates(for: Self.subsystems)
 
                 while !Task.isCancelled {
                     let events = try await connection.idleForEvents(mask: Self.subsystems)
                     try Task.checkCancellation()
                     delay = 2
-                    try await performUpdates(for: events, on: connection)
+                    scheduleUpdates(for: events)
                 }
             } catch {
                 // A cancelled attempt must not overwrite its successor's state.
@@ -245,7 +241,7 @@ import OSLog
                     return
                 }
                 self.connection = nil
-                queue.invalidate()
+                cancelRefreshes()
                 state.connectionState = .failed(reason: error.localizedDescription)
                 state.protocolVersion = nil
                 state.error = error
@@ -286,8 +282,15 @@ import OSLog
         }
     }
 
+    private func cancelRefreshes() {
+        playbackRefresh.cancel()
+        libraryRefresh.cancel()
+        queue.invalidate()
+        status.cancelNowPlayingArtwork()
+    }
+
     /// A rejected command or malformed result only affects its own manager.
-    /// Transport errors instead end the session; do not replay commands.
+    /// Transport errors are retried by the worker on a fresh connection.
     private func refresh(_ operation: () async throws -> Void) async throws {
         try Task.checkCancellation()
         do {
@@ -302,37 +305,90 @@ import OSLog
         }
     }
 
-    /// Performs updates based on MPD idle events.
-    ///
-    /// A single idle response can report multiple changed subsystems; each
-    /// one is mapped to the manager that mirrors it. The status is refreshed
-    /// at most once, even when several subsystems that affect it changed.
-    ///
-    /// - Parameters:
-    ///   - events: The changed subsystems reported by the idle command.
-    ///   - connection: The connection to load over.
-    /// - Throws: An error if any update operation fails.
-    private func performUpdates(for events: [IdleEvent],
-                                on connection: ConnectionManager<some ConnectionMode>)
-        async throws
+    /// The listener never awaits a refresh. Queue events first request status
+    /// so the library worker can use its version and length for plchanges.
+    private func scheduleUpdates(for events: [IdleEvent]) {
+        let changes = Set(events)
+        playbackRefresh.enqueue(changes.intersection([.player, .options, .mixer, .queue, .output]),
+                                perform: refreshPlayback)
+        libraryRefresh.enqueue(changes.intersection([.database, .playlists]),
+                               perform: refreshLibrary)
+    }
+
+    private func refreshPlayback(_ events: Set<IdleEvent>,
+                                 on command: ConnectionManager<CommandMode>) async throws
     {
-        var revision: QueueRevision?
-        if !Set(events).isDisjoint(with: [.queue, .player, .options, .mixer]) {
-            try await refresh { revision = try await status.set(on: connection) }
-        }
-        if events.contains(.queue) {
-            try Task.checkCancellation()
-            queue.pendingRevision = revision
-            try await refresh { try await queue.set(on: connection) }
-        }
-        if events.contains(.playlists) {
-            try await refresh { try await playlists.set(on: connection) }
+        if !events.isDisjoint(with: [.queue, .player, .options, .mixer]) {
+            var revision: QueueRevision?
+            try await refresh { revision = try await status.set(on: command) }
+            if events.contains(.queue) {
+                try Task.checkCancellation()
+                queue.pendingRevision = revision
+                libraryRefresh.enqueue([.queue], perform: refreshLibrary)
+            }
         }
         if events.contains(.output) {
-            try await refresh { try await outputs.set(on: connection) }
+            try await refresh { try await outputs.set(on: command) }
+        }
+    }
+
+    private func refreshLibrary(_ events: Set<IdleEvent>,
+                                on command: ConnectionManager<CommandMode>) async throws
+    {
+        if events.contains(.queue) {
+            try await refresh { try await queue.set(on: command) }
+        }
+        if events.contains(.playlists) {
+            try await refresh { try await playlists.set(on: command) }
         }
         if events.contains(.database) {
-            try await refresh { try await database.set(on: connection) }
+            try await refresh { try await database.set(on: command) }
+        }
+    }
+
+    /// One in-flight batch and a set of changes received while it runs.
+    /// Only read-only refreshes are retried, never user commands.
+    @MainActor private final class RefreshWorker {
+        private var pending: Set<IdleEvent> = []
+        private var task: Task<Void, Never>?
+
+        func enqueue(_ events: Set<IdleEvent>, perform: @escaping @MainActor (
+            Set<IdleEvent>, ConnectionManager<CommandMode>,
+        ) async throws -> Void) {
+            guard !events.isEmpty else { return }
+            pending.formUnion(events)
+            guard task == nil else { return }
+
+            task = Task {
+                var delay = 2
+                while !Task.isCancelled, !pending.isEmpty {
+                    let batch = pending
+                    pending.removeAll()
+                    do {
+                        try await ConnectionManager.command { command in
+                            try await perform(batch, command)
+                        }
+                        delay = 2
+                    } catch {
+                        guard !Task.isCancelled else { return }
+                        MPD.logger.error("MPD refresh failed: \(error.localizedDescription)")
+                        if (error as? ConnectionManagerError)?.requiresConfigurationChange == true {
+                            break
+                        }
+                        pending.formUnion(batch)
+                        try? await Task.sleep(for: .seconds(delay))
+                        delay = min(delay * 2, 30)
+                    }
+                }
+                // A cancelled worker may already have a successor.
+                if !Task.isCancelled { task = nil }
+            }
+        }
+
+        func cancel() {
+            task?.cancel()
+            task = nil
+            pending.removeAll()
         }
     }
 }

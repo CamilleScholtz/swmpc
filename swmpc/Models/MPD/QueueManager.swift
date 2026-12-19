@@ -22,7 +22,7 @@ import Observation
         pendingRevision = nil
     }
 
-    func set(on connection: ConnectionManager<some ConnectionMode>) async throws {
+    func set(on connection: ConnectionManager<CommandMode>) async throws {
         let revision = pendingRevision
         let updated = try await connection.getQueue(updating: songs, from: version,
                                                     to: revision)

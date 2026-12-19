@@ -139,7 +139,8 @@ extension StatusManager {
     ///
     /// Call this when the song changes. For state-only changes (play/pause),
     /// use `updateNowPlayingPlaybackState()` instead.
-    func updateNowPlayingSong() async {
+    func updateNowPlayingSong() {
+        nowPlayingArtworkTask?.cancel()
         updateRelevantEntities()
 
         guard let song else {
@@ -170,12 +171,19 @@ extension StatusManager {
             nowPlayingInfo[MPMediaItemPropertyComposer] = composer
         }
 
-        nowPlayingInfo[MPMediaItemPropertyArtwork] = await
-            fetchNowPlayingArtwork(for: song)
+        let center = MPNowPlayingInfoCenter.default()
+        center.playbackState = state == .play ? .playing : .paused
+        center.nowPlayingInfo = nowPlayingInfo
 
-        MPNowPlayingInfoCenter.default().playbackState = state == .play ?
-            .playing : .paused
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
+        // Publish the track immediately. Merge the cover into the latest
+        // metadata so a slow download cannot undo a pause or seek.
+        nowPlayingArtworkTask = Task {
+            guard let artwork = await fetchNowPlayingArtwork(for: song),
+                  !Task.isCancelled, var current = center.nowPlayingInfo
+            else { return }
+            current[MPMediaItemPropertyArtwork] = artwork
+            center.nowPlayingInfo = current
+        }
     }
 
     /// Tells the system which song, album, and artist are playing, so Siri

@@ -50,6 +50,8 @@ import Observation
     func set(on connection: ConnectionManager<some ConnectionMode>)
         async throws
     {
-        outputs = try await connection.getOutputs()
+        let updated = try await connection.getOutputs()
+        try Task.checkCancellation()
+        outputs = updated
     }
 }

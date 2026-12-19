@@ -84,7 +84,9 @@ struct SearchResults: Sendable {
              sort: MPDKit.SortDescriptor? = nil)
         async throws
     {
-        defer { state.isLoading = false }
+        defer {
+            if !Task.isCancelled { state.isLoading = false }
+        }
 
         guard type != self.type || sort != self.sort else {
             return
