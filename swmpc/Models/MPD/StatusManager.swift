@@ -177,7 +177,8 @@ import WidgetKit
             }
         }
 
-        if song.update(to: data.song) || needsNowPlayingRefresh {
+        if song != data.song || song?.identifier != data.song?.identifier || needsNowPlayingRefresh {
+            song = data.song
             needsNowPlayingRefresh = false
             #if os(macOS)
                 AppDelegate.shared?.setStatusItemTitle()

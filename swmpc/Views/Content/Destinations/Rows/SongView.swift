@@ -18,7 +18,7 @@ struct SongView: View, Equatable {
     }
 
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.song == rhs.song && lhs.source == rhs.source
+        lhs.song == rhs.song && lhs.song.entryID == rhs.song.entryID && lhs.source == rhs.source
     }
 
     #if os(macOS)
@@ -134,7 +134,7 @@ private struct SongPlayingOverlay: View {
     let trackSize: CGFloat
 
     var body: some View {
-        if mpd.status.song == song {
+        if song.matchesCurrentSong(mpd.status.song) {
             WaveView()
                 .background {
                     Rectangle()
@@ -154,7 +154,7 @@ private struct SongTitleText: View {
     var body: some View {
         Text(song.title)
             .font(.headline)
-            .foregroundStyle(mpd.status.song == song ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+            .foregroundStyle(song.matchesCurrentSong(mpd.status.song) ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
             .lineLimit(2)
     }
 }

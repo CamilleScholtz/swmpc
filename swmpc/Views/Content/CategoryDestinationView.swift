@@ -404,7 +404,7 @@ struct CategoryPlaylistView: View {
         Group {
             if let songs, !songs.isEmpty {
                 List {
-                    ForEach(songs) { song in
+                    ForEach(songs, id: \.entryID) { song in
                         SongView(for: song, source: navigator.category.source)
                             .equatable()
                             .swipeActions {
@@ -416,7 +416,7 @@ struct CategoryPlaylistView: View {
                     .reorderable()
                     .mediaRowStyle()
                 }
-                .reorderContainer(for: Song.self) { difference in
+                .reorderContainer(for: Song.self, itemID: \.entryID) { difference in
                     Task {
                         await difference.perform(on: songs, in: navigator.category.source)
                         self.songs = try? await mpd.playlists.getSongs(for: playlist)
@@ -524,12 +524,12 @@ struct CategoryPlaylistView: View {
     private func scrollToCurrentSong(animated: Bool = false) {
         guard let song = mpd.status.song,
               let songs,
-              songs.contains(where: { $0.id == song.id })
+              let entry = songs.first(where: { $0.file == song.file })
         else {
             return
         }
 
-        scrollTarget = ScrollTarget(id: song.id, animated: animated)
+        scrollTarget = ScrollTarget(id: entry.entryID, animated: animated)
     }
 
     private func songIsInPlaylist(_ song: Song?) -> Bool {

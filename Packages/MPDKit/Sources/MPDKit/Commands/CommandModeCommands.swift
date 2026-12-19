@@ -188,101 +188,47 @@ public extension ConnectionManager where Mode == CommandMode {
             return
         }
 
-        let playlist: Playlist?
-        switch source {
-        case .queue:
-            playlist = nil
-        case .playlist, .favorites:
-            guard let target = source.playlist else {
-                throw ConnectionManagerError.unsupportedOperation(
-                    "Playlist is required for this operation",
-                )
+        if source == .queue {
+            let commands = try songs.map { song in
+                guard let id = song.identifier else {
+                    throw ConnectionManagerError.unsupportedOperation("Missing queue ID")
+                }
+                return "deleteid \(id)"
             }
-
-            playlist = target
-        case .database:
-            throw ConnectionManagerError.unsupportedOperation(
-                "Only queue and playlist sources are supported for removing songs",
-            )
-        }
-
-        let sourceSongs = try await getSongs(from: source)
-        let filesToRemove = Set(songs.map(\.file))
-        let positions = sourceSongs
-            .compactMap { song in
-                filesToRemove.contains(song.file) ? song.position : nil
-            }
-            .sorted(by: >)
-
-        guard !positions.isEmpty else {
+            try await run(commands)
             return
         }
 
-        var commands = [String]()
-
-        var i = 0
-        while i < positions.count {
-            let start = positions[i]
-            var end = start
-
-            while i + 1 < positions.count, positions[i + 1] + 1 == end {
-                i += 1
-                end = positions[i]
-            }
-
-            if let playlist {
-                for position in stride(from: Int(start), through: Int(end),
-                                       by: -1)
-                {
-                    commands.append(
-                        "playlistdelete \(escape(playlist.name)) \(position)",
-                    )
-                }
-            } else if start == end {
-                commands.append("delete \(start)")
-            } else {
-                commands.append("delete \(end):\(start + 1)")
-            }
-
-            i += 1
+        guard let playlist = source.playlist else {
+            throw ConnectionManagerError.unsupportedOperation("Cannot remove songs from the database")
         }
-
-        try await run(commands)
+        let files = Set(songs.map(\.file))
+        let positions = try await getSongs(from: source)
+            .compactMap { files.contains($0.file) ? $0.position : nil }
+            .sorted(by: >)
+        guard !positions.isEmpty else { return }
+        try await run(positions.map { "playlistdelete \(escape(playlist.name)) \($0)" })
     }
 
-    /// Moves a song to a new position within the queue or a playlist.
-    ///
-    /// - Parameters:
-    ///   - song: The `Song` object to move. Must have its `position` property
-    ///           set.
-    ///   - position: The destination index for the song.
-    ///   - source: The source (either `.queue` or a `.playlist`) where the move
-    ///             should occur.
-    /// - Throws: `ConnectionManagerError.unsupportedOperation` if the source is
-    ///           not the queue or a playlist, or if the song is missing
-    ///           position info.
-    func move(_ song: Song, to position: Int, in source: Source) async throws {
-        guard let currentPosition = song.position else {
-            throw ConnectionManagerError.unsupportedOperation(
-                "Cannot move song without a position",
-            )
+    /// Removes only the selected occurrence, not every copy of the file.
+    func removeEntry(_ song: Song, from source: Source) async throws {
+        if source == .queue {
+            try await remove(songs: [song], from: source)
+        } else if let playlist = source.playlist, let position = song.position {
+            try await run(["playlistdelete \(escape(playlist.name)) \(position)"])
+        } else {
+            throw ConnectionManagerError.unsupportedOperation("Missing playlist position")
         }
+    }
 
-        switch source {
-        case .queue:
-            try await run(["move \(currentPosition) \(position)"])
-        case .playlist, .favorites:
-            guard let playlist = source.playlist else {
-                throw ConnectionManagerError.unsupportedOperation(
-                    "Playlist is required for this operation",
-                )
-            }
-
-            try await run(["playlistmove \(escape(playlist.name)) \(currentPosition) \(position)"])
-        default:
-            throw ConnectionManagerError.unsupportedOperation(
-                "Only queue and playlist sources are supported for moving media",
-            )
+    /// Queue IDs survive other clients' edits. Stored playlists only have positions.
+    func move(_ song: Song, to position: Int, in source: Source) async throws {
+        if source == .queue, let id = song.identifier {
+            try await run(["moveid \(id) \(position)"])
+        } else if let playlist = source.playlist, let current = song.position {
+            try await run(["playlistmove \(escape(playlist.name)) \(current) \(position)"])
+        } else {
+            throw ConnectionManagerError.unsupportedOperation("Missing queue ID or playlist position")
         }
     }
 

@@ -79,14 +79,14 @@ extension ScrollTarget {
     ///   - media: The media items shown in the list.
     ///   - rowContentHeight: The height of the row content (excluding
     ///                       padding).
-    init?(restoring offset: CGFloat, in media: [some Mediable], rowContentHeight: CGFloat) {
+    init?(restoring offset: CGFloat, in media: [Song], rowContentHeight: CGFloat) {
         guard let index = Self.index(restoring: offset, count: media.count,
                                      rowContentHeight: rowContentHeight)
         else {
             return nil
         }
 
-        self.init(id: media[index].id, animated: false, anchor: .top)
+        self.init(id: media[index].entryID, animated: false, anchor: .top)
     }
 
     /// Creates a target that restores a remembered scroll offset, snapping

@@ -23,15 +23,15 @@ extension ReorderDifference where ItemID == Song.ID,
     ///             move should occur.
     func perform(on songs: [Song], in source: Source) async {
         guard let id = sources.first,
-              let song = songs.first(where: { $0.id == id })
+              let song = songs.first(where: { $0.entryID == id })
         else {
             return
         }
 
-        let remaining = songs.filter { $0.id != id }
+        let remaining = songs.filter { $0.entryID != id }
         let index = switch destination.position {
         case let .before(beforeID):
-            remaining.firstIndex { $0.id == beforeID } ?? remaining.endIndex
+            remaining.firstIndex { $0.entryID == beforeID } ?? remaining.endIndex
         case .end:
             remaining.endIndex
         }

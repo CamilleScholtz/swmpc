@@ -133,7 +133,7 @@ private struct MediaList: View {
         #if os(iOS)
             // The matching `.reorderContainer` lives on the `List` in
             // `AppView` that hosts this `ForEach`.
-            ForEach(mpd.queue.songs, id: \.id) { song in
+            ForEach(mpd.queue.songs, id: \.entryID) { song in
                 SongView(for: song, source: .queue)
                     .equatable()
                     .swipeActions {
@@ -144,7 +144,7 @@ private struct MediaList: View {
             .mediaRowStyle()
         #elseif os(macOS)
             List {
-                ForEach(mpd.queue.songs, id: \.id) { song in
+                ForEach(mpd.queue.songs, id: \.entryID) { song in
                     SongView(for: song, source: .queue)
                         .equatable()
                         .swipeActions {
@@ -154,7 +154,7 @@ private struct MediaList: View {
                 .reorderable()
                 .mediaRowStyle()
             }
-            .reorderContainer(for: Song.self) { difference in
+            .reorderContainer(for: Song.self, itemID: \.entryID) { difference in
                 Task {
                     await difference.perform(on: mpd.queue.songs, in: .queue)
                 }
@@ -163,12 +163,12 @@ private struct MediaList: View {
             .scrollToItem($scrollTarget)
             .task {
                 guard let song = mpd.status.song,
-                      mpd.queue.songs.contains(where: { $0.id == song.id })
+                      mpd.queue.songs.contains(where: { $0.entryID == song.entryID })
                 else {
                     return
                 }
 
-                scrollTarget = ScrollTarget(id: song.id, animated: false)
+                scrollTarget = ScrollTarget(id: song.entryID, animated: false)
             }
         #endif
     }
@@ -187,10 +187,14 @@ struct RemoveSongButton: View {
         Button(role: .destructive) {
             Task {
                 try? await ConnectionManager.command { [song, source] in
-                    try await $0.remove(songs: [song], from: source)
+                    try await $0.removeEntry(song, from: source)
                 }
 
-                await onRemove?()
+                if let onRemove {
+                    await onRemove()
+                } else if source.playlist != nil {
+                    NotificationCenter.default.post(name: .playlistModifiedNotification, object: nil)
+                }
             }
         } label: {
             Label {

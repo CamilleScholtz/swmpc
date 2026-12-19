@@ -1113,62 +1113,26 @@ struct MPDProtocolTests {
         }
 
         @Test
-        func `A run of queue positions is deleted as one half-open range`() async throws {
-            try await MPDStub.withServer(replies: [
-                MPDStub.reply(),
-                MPDStub.reply(MPDStub.song("a.flac", position: 0)
-                    + MPDStub.song("b.flac", position: 1)
-                    + MPDStub.song("c.flac", position: 2)
-                    + MPDStub.song("d.flac", position: 3)
-                    + MPDStub.song("e.flac", position: 4)),
-                MPDStub.reply(),
-            ]) { stub in
+        func `Editing one copy targets its queue ID even after a move`() async throws {
+            try await MPDStub.withServer { stub in
+                let copy = song("a.flac", position: 3, identifier: 42)
                 try await ConnectionManager<CommandMode>.command {
-                    try await $0.remove(songs: [song("b.flac"),
-                                                song("c.flac"),
-                                                song("d.flac")],
-                                        from: .queue)
+                    try await $0.move(copy, to: 1, in: .queue)
+                    try await $0.removeEntry(copy, from: .queue)
                 }
 
-                #expect(stub.lastCommands == ["delete 1:4"])
+                #expect(stub.commands == [["moveid 42 1"], ["deleteid 42"]])
             }
         }
 
         @Test
-        func `A single position is deleted by position alone`() async throws {
-            try await MPDStub.withServer(replies: [
-                MPDStub.reply(),
-                MPDStub.reply(MPDStub.song("a.flac", position: 0)
-                    + MPDStub.song("b.flac", position: 1)),
-                MPDStub.reply(),
-            ]) { stub in
+        func `Removing one saved occurrence leaves other copies intact`() async throws {
+            try await MPDStub.withServer { stub in
                 try await ConnectionManager<CommandMode>.command {
-                    try await $0.remove(songs: [song("b.flac")],
-                                        from: .queue)
+                    try await $0.removeEntry(song("a.flac", position: 2), from: .playlist(Playlist(name: "Focus")))
                 }
 
-                #expect(stub.lastCommands == ["delete 1"])
-            }
-        }
-
-        @Test
-        func `Scattered positions are deleted from the back forwards`() async throws {
-            try await MPDStub.withServer(replies: [
-                MPDStub.reply(),
-                MPDStub.reply(MPDStub.song("a.flac", position: 0)
-                    + MPDStub.song("b.flac", position: 1)
-                    + MPDStub.song("c.flac", position: 2)
-                    + MPDStub.song("d.flac", position: 3)
-                    + MPDStub.song("e.flac", position: 4)),
-                MPDStub.reply(),
-            ]) { stub in
-                try await ConnectionManager<CommandMode>.command {
-                    try await $0.remove(songs: [song("e.flac"),
-                                                song("c.flac")],
-                                        from: .queue)
-                }
-
-                #expect(stub.lastCommands == ["delete 4", "delete 2"])
+                #expect(stub.commands == [["playlistdelete \"Focus\" 2"]])
             }
         }
 
@@ -1195,17 +1159,15 @@ struct MPDProtocolTests {
         }
 
         @Test
-        func `Removing songs the source has not got sends nothing`() async throws {
-            try await MPDStub.withServer(replies: [
-                MPDStub.reply(),
-                MPDStub.reply(MPDStub.song("a.flac", position: 0)),
-            ]) { stub in
-                try await ConnectionManager<CommandMode>.command {
-                    try await $0.remove(songs: [song("z.flac")],
-                                        from: .queue)
+        func `A missing queue ID never falls back to deleting by file or position`() async throws {
+            try await MPDStub.withServer { stub in
+                await #expect(throws: ConnectionManagerError.self) {
+                    try await ConnectionManager<CommandMode>.command {
+                        try await $0.remove(songs: [self.song("a.flac", identifier: 5),
+                                                    self.song("a.flac", position: 2)], from: .queue)
+                    }
                 }
-
-                #expect(stub.requests.count == 2)
+                #expect(stub.requests.isEmpty)
             }
         }
 
@@ -1213,7 +1175,7 @@ struct MPDProtocolTests {
         func `A move names where the song is now and where it should go`() async throws {
             try await MPDStub.withServer { stub in
                 try await ConnectionManager<CommandMode>.command {
-                    try await $0.move(song("a.flac", position: 3),
+                    try await $0.move(song("a.flac", identifier: 7),
                                       to: 1, in: .queue)
                     try await $0.move(song("a.flac", position: 3),
                                       to: 1,
@@ -1221,7 +1183,7 @@ struct MPDProtocolTests {
                 }
 
                 #expect(stub.commands.flatMap(\.self)
-                    == ["move 3 1", "playlistmove \"Focus\" 3 1"])
+                    == ["moveid 7 1", "playlistmove \"Focus\" 3 1"])
             }
         }
 

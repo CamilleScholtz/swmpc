@@ -69,7 +69,19 @@ extension Artworkable where Self: Mediable {
 }
 
 extension Album: Artworkable {}
-extension Song: Artworkable {}
+extension Song: Artworkable {
+    /// A file may occur more than once. Only the live queue assigns stable IDs.
+    nonisolated var entryID: String {
+        if let identifier { return "queue:\(identifier)" }
+        if let position { return "\(position):\(file)" }
+        return file
+    }
+
+    func matchesCurrentSong(_ current: Song?) -> Bool {
+        if let identifier { return identifier == current?.identifier }
+        return file == current?.file
+    }
+}
 
 extension Artist {
     /// Fetches all albums by this artist from the MPD database.

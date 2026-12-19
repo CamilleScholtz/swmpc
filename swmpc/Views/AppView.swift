@@ -311,7 +311,7 @@ struct AppView: View {
 
                 QueueView(isInOwnPane: !showsPlayer)
             }
-            .reorderContainer(for: Song.self) { difference in
+            .reorderContainer(for: Song.self, itemID: \.entryID) { difference in
                 Task {
                     await difference.perform(on: mpd.queue.songs, in: .queue)
                 }
