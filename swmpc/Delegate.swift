@@ -113,10 +113,14 @@ struct Delegate: App {
 
                 AsyncButton("Toggle Repeat", systemSymbol: .repeat) {
                     try await ConnectionManager.command {
-                        try await $0.repeat(!(appDelegate.mpd.status.isRepeat ?? false))
+                        try await $0.setRepeatMode(appDelegate.mpd.status.repeatMode.next)
                     }
                 }
                 .keyboardShortcut("r", modifiers: [.command])
+
+                Menu("Repeat") {
+                    RepeatModePicker(mode: appDelegate.mpd.status.repeatMode)
+                }
 
                 AsyncButton("Toggle Shuffle", systemSymbol: .shuffle) {
                     try await ConnectionManager.command {
@@ -378,10 +382,9 @@ struct Delegate: App {
                 button.image = NSImage(systemSymbol: .shuffle, accessibilityDescription: "random")
             case "sequential":
                 button.image = NSImage(systemSymbol: .arrowUpArrowDown, accessibilityDescription: "sequential")
-            case "repeat":
-                button.image = NSImage(systemSymbol: .repeat, accessibilityDescription: "repeat")
-            case "single":
-                button.image = NSImage(systemSymbol: .return, accessibilityDescription: "single")
+            case "repeatMode":
+                let mode = mpd.status.repeatMode
+                button.image = NSImage(systemSymbol: mode.symbol, accessibilityDescription: String(localized: mode.title))
             default:
                 button.image = NSImage(systemSymbol: .musicNote, accessibilityDescription: "swmpc")
                 return

@@ -362,7 +362,7 @@ struct MPDProtocolTests {
         }
 
         @Test
-        func `The one-shot modes MPD 0.24 added read as off, not on`() async throws {
+        func `One-shot single stops after the current song`() async throws {
             try await MPDStub.withServer(replies: [
                 MPDStub.reply(["state: play", "consume: oneshot",
                                "single: oneshot"]),
@@ -371,6 +371,7 @@ struct MPDProtocolTests {
                     .command { try await $0.getStatusData() }
 
                 #expect(status.isConsume == false)
+                #expect(status.repeatMode == .stopAfterSong)
             }
         }
 
@@ -1345,6 +1346,24 @@ struct MPDProtocolTests {
     @Suite("Playback and options")
     struct PlaybackTests {
         @Test
+        func `Playback modes read and set both options together`() async throws {
+            for (mode, flags) in [(RepeatMode.off, ["0", "0"]), (.queue, ["1", "0"]),
+                                  (.song, ["1", "1"]), (.stopAfterSong, ["0", "1"])] {
+                try await MPDStub.withServer(replies: [
+                    MPDStub.reply(["repeat: \(flags[0])", "single: \(flags[1])"]), MPDStub.reply(),
+                ]) { stub in
+                    let status = try await ConnectionManager<CommandMode>.command {
+                        let status = try await $0.getStatusData()
+                        try await $0.setRepeatMode(mode)
+                        return status
+                    }
+                    #expect(status.repeatMode == mode)
+                    #expect(stub.lastCommands == ["repeat \(flags[0])", "single \(flags[1])"])
+                }
+            }
+        }
+
+        @Test
         func `Every command is spelled the way the protocol spells it`() async throws {
             try await MPDStub.withServer { stub in
                 try await ConnectionManager<CommandMode>.command { connection in
@@ -1367,7 +1386,7 @@ struct MPDProtocolTests {
 
                 #expect(stub.commands.flatMap(\.self) == [
                     "pause 1", "pause 0", "previous", "next", "stop",
-                    "consume 1", "random 0", "repeat 1", "seekcur 12.5",
+                    "consume 1", "random 0", "repeat 1", "single 0", "seekcur 12.5",
                     "setvol 80", "clear", "toggleoutput 3",
                 ])
             }

@@ -7885,6 +7885,12 @@
         }
       }
     },
+    "Repeat Queue" : {
+
+    },
+    "Repeat Song" : {
+
+    },
     "Repeat the queue when finished" : {
       "localizations" : {
         "de" : {
@@ -9337,6 +9343,9 @@
           }
         }
       }
+    },
+    "Stop After Current Song" : {
+
     },
     "Stream to iPhone" : {
       "localizations" : {

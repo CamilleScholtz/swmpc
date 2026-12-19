@@ -102,7 +102,12 @@ extension StatusManager {
 
             Task(priority: .userInitiated) {
                 try? await ConnectionManager.command {
-                    try await $0.repeat(repeatEvent.repeatType != .off)
+                    let mode: RepeatMode = switch repeatEvent.repeatType {
+                    case .one: .song
+                    case .all: .queue
+                    default: .off
+                    }
+                    try await $0.setRepeatMode(mode)
                 }
             }
 
@@ -237,7 +242,7 @@ extension StatusManager {
     /// Call this after status updates to keep Control Center in sync with MPD.
     func updateRemoteCommandModes() {
         MPRemoteCommandCenter.shared().changeRepeatModeCommand
-            .currentRepeatType = isRepeat == true ? .all : .off
+            .currentRepeatType = repeatMode == .song ? .one : (repeatMode == .queue ? .all : .off)
         MPRemoteCommandCenter.shared().changeShuffleModeCommand
             .currentShuffleType = isRandom == true ? .items : .off
     }

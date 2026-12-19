@@ -328,7 +328,12 @@ public extension ConnectionManager where Mode == CommandMode {
     ///                    or disable (`false`) repeat mode.
     /// - Throws: An error if the underlying command execution fails.
     func `repeat`(_ value: Bool) async throws {
-        try await run([value ? "repeat 1" : "repeat 0"])
+        try await setRepeatMode(value ? .queue : .off)
+    }
+
+    func setRepeatMode(_ mode: RepeatMode) async throws {
+        try await run([mode.isRepeating ? "repeat 1" : "repeat 0",
+                       mode.isSingle ? "single 1" : "single 0"])
     }
 
     /// Seek to a specific position in the currently playing song.

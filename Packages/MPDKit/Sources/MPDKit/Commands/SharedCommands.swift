@@ -22,6 +22,7 @@ public extension ConnectionManager {
     ///   - `isConsume`: A Boolean indicating if consume playback is enabled.
     ///   - `isRandom`: A Boolean indicating if random playback is enabled.
     ///   - `isRepeat`: A Boolean indicating if repeat playback is enabled.
+    ///   - `repeatMode`: The combined repeat and single playback options.
     ///   - `elapsed`: The elapsed playback time in seconds.
     ///   - `song`: The currently playing song, if any.
     ///   - `volume`: The current volume level (0-100).
@@ -32,7 +33,7 @@ public extension ConnectionManager {
     ///           command execution fails.
     func getStatusData() async throws -> (state: PlayerState?, isConsume: Bool?,
                                           isRandom: Bool?, isRepeat: Bool?,
-                                          elapsed: Double?, song: Song?, volume:
+                                          repeatMode: RepeatMode, elapsed: Double?, song: Song?, volume:
                                           Int?, bitrate: Int?, audioFormat:
                                           AudioFormat?, queueRevision:
                                           QueueRevision?)
@@ -63,6 +64,8 @@ public extension ConnectionManager {
         let isConsume = fields["consume"].map { $0 == "1" }
         let isRandom = fields["random"].map { $0 == "1" }
         let isRepeat = fields["repeat"].map { $0 == "1" }
+        let repeatMode = RepeatMode(repeating: isRepeat == true,
+                                    single: fields["single"] == "1" || fields["single"] == "oneshot")
         let elapsed = fields["elapsed"].flatMap(Double.init)
         let volume = fields["volume"].flatMap(Int.init)
         let bitrate = fields["bitrate"].flatMap(Int.init)
@@ -74,7 +77,7 @@ public extension ConnectionManager {
             nil
         }
 
-        return (state, isConsume, isRandom, isRepeat, elapsed, song, volume,
+        return (state, isConsume, isRandom, isRepeat, repeatMode, elapsed, song, volume,
                 bitrate, audioFormat, QueueRevision(fields: fields))
     }
 

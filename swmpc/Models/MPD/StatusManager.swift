@@ -32,8 +32,7 @@ import WidgetKit
     /// Whether random/shuffle mode is enabled.
     private(set) var isRandom: Bool?
 
-    /// Whether repeat mode is enabled.
-    private(set) var isRepeat: Bool?
+    private(set) var repeatMode: RepeatMode = .off
 
     /// The elapsed time of the current song in seconds.
     private(set) var elapsed: Double?
@@ -157,11 +156,11 @@ import WidgetKit
             #endif
         }
 
-        let repeatChanged = isRepeat.update(to: data.isRepeat ?? false)
+        let repeatChanged = repeatMode != data.repeatMode
         if repeatChanged {
+            repeatMode = data.repeatMode
             #if os(macOS)
-                AppDelegate.shared?.setPopoverAnchorImage(changed:
-                    data.isRepeat ?? false ? "repeat" : "single")
+                AppDelegate.shared?.setPopoverAnchorImage(changed: "repeatMode")
             #endif
         }
 
