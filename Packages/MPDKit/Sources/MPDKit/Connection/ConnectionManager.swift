@@ -423,8 +423,7 @@ public actor ConnectionManager<Mode: ConnectionMode> {
     /// awaits additional data by calling `receiveDataChunk()` and repeats the
     /// process.
     ///
-    /// If a line starts with `ACK`, it indicates a protocol error, and the
-    /// function throws `ConnectionManagerError.protocolViolation`.
+    /// An `ACK` terminates the response and identifies the rejected command.
     ///
     /// - Returns: A string representing the next complete line from the buffer.
     /// - Throws: An error if a protocol error is encountered or if underlying
@@ -433,7 +432,7 @@ public actor ConnectionManager<Mode: ConnectionMode> {
         while true {
             if let line = extractLineFromBuffer() {
                 if line.hasPrefix("ACK") {
-                    throw ConnectionManagerError.protocolViolation(line)
+                    throw ConnectionManagerError(ack: line)
                 }
 
                 return line

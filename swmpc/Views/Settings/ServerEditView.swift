@@ -76,6 +76,9 @@ struct ServerEditView: View {
                     if !isNew {
                         Button("Delete") {
                             serverManager.remove(server!)
+                            if serverManager.selectedServer == nil {
+                                mpd.reinitialize()
+                            }
                             dismiss()
                         }
                         .foregroundStyle(.red)

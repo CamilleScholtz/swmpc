@@ -157,19 +157,31 @@ struct MPDProtocolTests {
         }
 
         @Test
-        func `An ACK is a protocol violation carrying the server's words`() async throws {
+        func `An ACK identifies the failed command and preserves the message`() async throws {
             try await MPDStub.withServer(replies: [
-                MPDStub.failure(code: 50, command: "load",
+                MPDStub.failure(code: 50, index: 1, command: "load",
                                 message: "No such playlist"),
             ]) { _ in
-                await #expect(throws: ConnectionManagerError.protocolViolation(
-                    "ACK [50@0] {load} No such playlist",
+                await #expect(throws: ConnectionManagerError.commandFailed(
+                    code: 50, index: 1, command: "load", message: "No such playlist",
                 )) {
                     try await ConnectionManager<CommandMode>.command {
-                        try await $0.run(["load \"nope\""])
+                        try await $0.run(["clear", "load \"nope\""])
                     }
                 }
             }
+        }
+
+        @Test
+        func `Only configuration failures block another connection attempt`() {
+            for code in [3, 4] {
+                let error = ConnectionManagerError(ack: "ACK [\(code)@0] {password} denied")
+                #expect(error.requiresConfigurationChange)
+            }
+            #expect(ConnectionManagerError.unsupportedServerVersion.requiresConfigurationChange)
+            #expect(!ConnectionManagerError.connectionTimeout.requiresConfigurationChange)
+            #expect(!ConnectionManagerError(ack: "ACK [50@0] {load} missing").requiresConfigurationChange)
+            #expect(ConnectionManagerError(ack: "ACK bad") == .protocolViolation("ACK bad"))
         }
 
         @Test

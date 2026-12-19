@@ -12,6 +12,7 @@ import Foundation
 import MPDKit
 import Network
 import Observation
+import OSLog
 
 /// The main MPD client class that manages the connection and state
 /// synchronization.
@@ -42,6 +43,8 @@ import Observation
     /// The streaming manager, handling audio streaming from httpd output.
     let streaming = StreamingManager()
 
+    private static let logger = Logger(subsystem: "com.camille.swmpc", category: "MPD")
+
     /// The subsystems the update loop listens for changes on.
     private static let subsystems: [IdleEvent] = [
         .database,
@@ -68,6 +71,8 @@ import Observation
     /// The pending resync scheduled by a network change or wake, if any.
     @ObservationIgnored private var resyncTask: Task<Void, Never>?
 
+    @ObservationIgnored private var networkUnavailable = false
+
     init() {
         database = DatabaseManager(state: state)
         queue = QueueManager()
@@ -88,6 +93,7 @@ import Observation
     /// its way out.
     func reinitialize() {
         updateLoopTask?.cancel()
+        resyncTask?.cancel()
 
         if let connection {
             self.connection = nil
@@ -116,20 +122,23 @@ import Observation
     /// has only just come up, so it is restarted to try again right away.
     func resync() async {
         guard let connection else {
+            guard !networkUnavailable,
+                  (state.error as? ConnectionManagerError)?.requiresConfigurationChange != true
+            else { return }
             reinitialize()
             return
         }
 
         try? await ConnectionManager.command { [self] command in
-            try await status.set(on: command)
-            try await queue.set(on: command)
-            try await playlists.set(on: command)
-            try await outputs.set(on: command)
+            guard await self.connection === connection else { return }
+            try await performUpdates(for: [.player, .queue, .playlists, .output],
+                                     on: command)
         }
 
+        guard !Task.isCancelled, self.connection === connection else { return }
         let isAlive = await connection.probe()
 
-        guard !isAlive, self.connection === connection else {
+        guard !Task.isCancelled, !isAlive, self.connection === connection else {
             return
         }
 
@@ -149,6 +158,7 @@ import Observation
 
             for await path in NWPathMonitor() {
                 defer { previous = path }
+                self?.networkUnavailable = path.status == .unsatisfied
 
                 guard let previous, path.status == .satisfied,
                       previous.status != .satisfied
@@ -193,6 +203,7 @@ import Observation
 
     /// Starts the task that owns the connection and listens for changes.
     private func start() {
+        guard ConnectionConfiguration.server != nil else { return }
         updateLoopTask = Task { [weak self] in
             await self?.updateLoop()
         }
@@ -205,65 +216,47 @@ import Observation
     /// then listens until the connection breaks, at which point it backs off
     /// and starts over.
     private func updateLoop() async {
-        while !Task.isCancelled {
-            guard let connection = await connect() else {
-                return
-            }
-
-            try? await database.set(on: connection)
-            try? await queue.set(on: connection)
-            try? await playlists.set(on: connection)
-            try? await status.set(on: connection)
-            try? await outputs.set(on: connection)
-
-            await listen(on: connection)
-
-            // A cancelled loop must not tear down the connection: a successor
-            // loop (see `reinitialize`) may already own a new one.
-            guard !Task.isCancelled else {
-                return
-            }
-
-            self.connection = nil
-            await connection.disconnect()
-
-            try? await Task.sleep(for: .seconds(2))
-        }
-    }
-
-    /// Opens a connection to the MPD server, retrying every two seconds until
-    /// it succeeds or the task is cancelled.
-    ///
-    /// - Returns: The connected manager, or `nil` if the task was cancelled.
-    private func connect() async -> ConnectionManager<IdleMode>? {
-        while !Task.isCancelled {
+        var delay = 2
+        while !Task.isCancelled, ConnectionConfiguration.server != nil {
             let connection = ConnectionManager<IdleMode>()
 
             do {
                 let states = try await connection.connect()
 
-                guard !Task.isCancelled else {
-                    await connection.disconnect()
-                    return nil
-                }
+                let version = await connection.version
+                try Task.checkCancellation()
 
                 self.connection = connection
-                state.protocolVersion = await connection.version
-
+                state.protocolVersion = version
                 observeStates(states, of: connection)
+                try await performUpdates(for: Self.subsystems, on: connection)
 
-                return connection
+                while !Task.isCancelled {
+                    let events = try await connection.idleForEvents(mask: Self.subsystems)
+                    try Task.checkCancellation()
+                    delay = 2
+                    try await performUpdates(for: events, on: connection)
+                }
             } catch {
-                await connection.disconnect()
-
+                // A cancelled attempt must not overwrite its successor's state.
+                guard !Task.isCancelled else {
+                    await connection.disconnect()
+                    return
+                }
+                self.connection = nil
+                state.connectionState = .failed(reason: error.localizedDescription)
                 state.protocolVersion = nil
                 state.error = error
+                await connection.disconnect()
 
-                try? await Task.sleep(for: .seconds(2))
+                // Selection changes restart the loop explicitly; NWPathMonitor
+                // schedules an immediate retry when connectivity returns.
+                guard (error as? ConnectionManagerError)?.requiresConfigurationChange != true,
+                      !networkUnavailable else { return }
+                try? await Task.sleep(for: .seconds(delay))
+                delay = min(delay * 2, 30)
             }
         }
-
-        return nil
     }
 
     /// Forwards connection-state events from `connection`'s stream into
@@ -291,18 +284,18 @@ import Observation
         }
     }
 
-    /// Listens for idle events on `connection`, applying each batch, until
-    /// the connection breaks or the task is cancelled.
-    private func listen(on connection: ConnectionManager<IdleMode>) async {
-        while !Task.isCancelled {
-            do {
-                let events = try await connection.idleForEvents(
-                    mask: Self.subsystems,
-                )
-
-                try? await performUpdates(for: events, on: connection)
-            } catch {
-                return
+    /// A rejected command or malformed result only affects its own manager.
+    /// Transport errors instead end the session; do not replay commands.
+    private func refresh(_ operation: () async throws -> Void) async throws {
+        try Task.checkCancellation()
+        do {
+            try await operation()
+        } catch let error as ConnectionManagerError {
+            switch error {
+            case .commandFailed, .malformedResponse, .unsupportedOperation:
+                Self.logger.error("MPD refresh failed: \(error.localizedDescription)")
+            default:
+                throw error
             }
         }
     }
@@ -318,27 +311,23 @@ import Observation
     ///   - connection: The connection to load over.
     /// - Throws: An error if any update operation fails.
     private func performUpdates(for events: [IdleEvent],
-                                on connection: ConnectionManager<IdleMode>)
+                                on connection: ConnectionManager<some ConnectionMode>)
         async throws
     {
-        if events.contains(.playlists) {
-            try await playlists.set(on: connection)
-        }
-
-        if events.contains(.database) {
-            try await database.set(on: connection)
-        }
-
-        if events.contains(.queue) {
-            try await queue.set(on: connection)
-        }
-
         if !Set(events).isDisjoint(with: [.queue, .player, .options, .mixer]) {
-            try await status.set(on: connection)
+            try await refresh { try await status.set(on: connection) }
         }
-
+        if events.contains(.queue) {
+            try await refresh { try await queue.set(on: connection) }
+        }
+        if events.contains(.playlists) {
+            try await refresh { try await playlists.set(on: connection) }
+        }
         if events.contains(.output) {
-            try await outputs.set(on: connection)
+            try await refresh { try await outputs.set(on: connection) }
+        }
+        if events.contains(.database) {
+            try await refresh { try await database.set(on: connection) }
         }
     }
 }

@@ -72,7 +72,7 @@ public extension ConnectionManager where Mode == ArtworkMode {
                     return data
                 }
             } catch let error as ConnectionManagerError {
-                if case .protocolViolation = error {
+                if case .commandFailed = error {
                     lastError = error
                     continue
                 }

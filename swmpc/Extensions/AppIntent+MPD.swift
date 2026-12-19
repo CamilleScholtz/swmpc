@@ -47,7 +47,8 @@ extension AppIntent {
             return try await ConnectionManager.command(operation)
         } catch let error as ConnectionManagerError {
             switch error {
-            case .protocolViolation, .malformedResponse, .unsupportedOperation:
+            case .commandFailed, .protocolViolation, .malformedResponse,
+                 .unsupportedOperation:
                 throw IntentError.server(error.localizedDescription)
             default:
                 throw IntentError.unreachable

@@ -189,6 +189,9 @@ struct SettingsView: View {
                     #if os(iOS)
                     .onDelete { offsets in
                         serverManager.remove(atOffsets: offsets)
+                        if serverManager.selectedServer == nil {
+                            mpd.reinitialize()
+                        }
                     }
                     #endif
 
@@ -241,6 +244,7 @@ struct SettingsView: View {
 
                             serverManager.add(server)
                             serverManager.select(server)
+                            mpd.reinitialize()
 
                             serverToEdit = server
                         } label: {
