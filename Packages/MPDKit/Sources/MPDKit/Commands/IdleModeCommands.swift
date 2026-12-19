@@ -22,10 +22,16 @@ public extension ConnectionManager where Mode == IdleMode {
     /// - Throws: An error if writing the command or reading the response
     ///           fails.
     func idleForEvents(mask: [IdleEvent]) async throws -> [IdleEvent] {
+        guard !isCommandInFlight else {
+            throw ConnectionManagerError.commandAlreadyInFlight
+        }
+
         isIdlePending = true
         defer { isIdlePending = false }
 
         let lines = try await run(["idle \(mask.map(\.rawValue).joined(separator: " "))"])
+
+        idleGeneration &+= 1
 
         return lines.compactMap { line -> IdleEvent? in
             guard line.hasPrefix("changed: ") else {
@@ -58,6 +64,7 @@ public extension ConnectionManager where Mode == IdleMode {
             return true
         }
 
+        let generation = idleGeneration
         do {
             try await writeLine("noidle")
         } catch {
@@ -66,8 +73,8 @@ public extension ConnectionManager where Mode == IdleMode {
 
         let deadline = ContinuousClock.now.advanced(by: timeout)
 
-        while isIdlePending {
-            guard ContinuousClock.now < deadline else {
+        while idleGeneration == generation {
+            guard isIdlePending, !Task.isCancelled, ContinuousClock.now < deadline else {
                 return false
             }
 

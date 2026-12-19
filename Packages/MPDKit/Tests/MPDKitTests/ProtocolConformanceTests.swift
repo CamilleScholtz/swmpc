@@ -1446,27 +1446,32 @@ struct MPDProtocolTests {
         }
 
         @Test
-        func `A parked idle is cancelled by noidle, which answers it`() async throws {
+        func `A probe sees the reply even when the listener immediately reenters idle`() async throws {
             try await MPDStub.withServer(replies: [MPDStub.reply()],
                                          parksIdle: true)
             { stub in
                 let connection = ConnectionManager<IdleMode>()
                 try await connection.connect()
 
-                async let events = connection.idleForEvents(mask: [.player])
-
-                var isParked = await connection.isIdlePending
-                var attempts = 0
-                while !isParked, attempts < 200 {
-                    try await Task.sleep(for: .milliseconds(5))
-                    isParked = await connection.isIdlePending
-                    attempts += 1
+                let listener = Task {
+                    for _ in 0 ..< 2 {
+                        let events = try await connection.idleForEvents(mask: [.player])
+                        #expect(events.isEmpty)
+                    }
                 }
+                defer { listener.cancel() }
 
-                #expect(isParked)
-                #expect(await connection.probe())
-                #expect(try await events.isEmpty)
-                #expect(stub.commands == [["idle player"], ["noidle"]])
+                for count in [1, 3] {
+                    let deadline = ContinuousClock.now + .seconds(2)
+                    while stub.commands.count < count, ContinuousClock.now < deadline {
+                        try await Task.sleep(for: .milliseconds(5))
+                    }
+                    try #require(stub.commands.count == count)
+                    #expect(await connection.probe(timeout: .milliseconds(500)))
+                }
+                try await listener.value
+                #expect(stub.commands == [["idle player"], ["noidle"],
+                                          ["idle player"], ["noidle"]])
 
                 await connection.disconnect()
             }

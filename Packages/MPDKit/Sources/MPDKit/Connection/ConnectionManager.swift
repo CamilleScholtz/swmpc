@@ -45,6 +45,10 @@ public actor ConnectionManager<Mode: ConnectionMode> {
     /// `noidle`.
     var isIdlePending = false
 
+    /// Counts replies, not attempts: an immediate return to idle must not
+    /// hide a successful probe, and a failed read is not a reply.
+    var idleGeneration: UInt64 = 0
+
     /// The version of the MPD server obtained during connection handshake.
     public private(set) var version: String?
 
