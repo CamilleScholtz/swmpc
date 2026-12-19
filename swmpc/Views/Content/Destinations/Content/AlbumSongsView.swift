@@ -234,14 +234,6 @@ struct AlbumSongsView: View {
                             }
                         }
                         .contextMenu {
-                            AsyncButton("Play", systemSymbol: .playFill) {
-                                try await ConnectionManager.command {
-                                    try await $0.play(album)
-                                }
-                            }
-
-                            Divider()
-
                             ContextMenuView(for: album)
                         }
 

@@ -57,17 +57,19 @@ struct ContextMenuView<Media: Mediable>: View {
     }
 
     var body: some View {
-        if source != .database {
-            SourceToggleButton(media: media, source: source, forceRemove: true)
-        } else {
-            SourceToggleButton(media: media, source: .queue)
+        AsyncButton("Play", systemSymbol: .playFill) {
+            try await ConnectionManager.command { try await $0.play(media) }
+        }
+
+        if source != .queue {
+            QueueInsertionButtons(media: media)
+        }
+
+        if source.isReorderable, let song = media as? Song {
+            RemoveSongButton(song: song, source: source)
         }
 
         Divider()
-
-        if source != .queue, source != .database {
-            SourceToggleButton(media: media, source: .queue)
-        }
 
         if source != .favorites {
             SourceToggleButton(media: media, source: .favorites)
@@ -97,18 +99,39 @@ struct ContextMenuView<Media: Mediable>: View {
     }
 }
 
+struct QueueInsertionButtons: View {
+    let media: (any Mediable)?
+
+    var body: some View {
+        AsyncButton("Play Next", systemSymbol: .textLineFirstAndArrowtriangleForward) {
+            guard let media else { return }
+            try await ConnectionManager.command { connection in
+                let songs = try await connection.getSongs(for: media)
+                try await connection.addNext(songs: songs)
+            }
+        }
+        .disabled(media == nil)
+
+        AsyncButton("Add to Queue", systemSymbol: .textAppend) {
+            guard let media else { return }
+            try await ConnectionManager.command { connection in
+                let songs = try await connection.getSongs(for: media)
+                try await connection.add(songs: songs, to: .queue)
+            }
+        }
+        .disabled(media == nil)
+    }
+}
+
 private struct SourceToggleButton<Media: Mediable>: View {
     @Environment(MPD.self) private var mpd
 
     let media: Media
     let source: Source
-    var forceRemove = false
     var title: String?
 
     private var symbol: SFSymbol {
         switch source {
-        case .queue:
-            forceRemove ? .minusCircle : .musicNoteList
         case .favorites:
             .heart
         case let .playlist(playlist):
@@ -123,54 +146,21 @@ private struct SourceToggleButton<Media: Mediable>: View {
             return title!
         }
 
-        return switch (media, source, forceRemove) {
-        case (is Song, .queue, false): String(localized: "Add or Remove Song from Queue")
-        case (is Song, .queue, true): String(localized: "Remove Song from Queue")
-        case (is Song, .favorites, false): String(localized: "Add or Remove Song from Favorites")
-        case (is Song, .favorites, true): String(localized: "Remove Song from Favorites")
-        case (is Song, .playlist, false): String(localized: "Add or Remove Song from Playlist")
-        case (is Song, .playlist, true): String(localized: "Remove Song from Playlist")
-        case (is Album, .queue, false): String(localized: "Add or Remove Album from Queue")
-        case (is Album, .queue, true): String(localized: "Remove Album from Queue")
-        case (is Album, .favorites, false): String(localized: "Add or Remove Album from Favorites")
-        case (is Album, .favorites, true): String(localized: "Remove Album from Favorites")
-        case (is Album, .playlist, false): String(localized: "Add or Remove Album from Playlist")
-        case (is Album, .playlist, true): String(localized: "Remove Album from Playlist")
-        case (is Artist, .queue, false): String(localized: "Add or Remove Artist from Queue")
-        case (is Artist, .queue, true): String(localized: "Remove Artist from Queue")
-        case (is Artist, .favorites, false): String(localized: "Add or Remove Artist from Favorites")
-        case (is Artist, .favorites, true): String(localized: "Remove Artist from Favorites")
-        case (is Artist, .playlist, false): String(localized: "Add or Remove Artist from Playlist")
-        case (is Artist, .playlist, true): String(localized: "Remove Artist from Playlist")
+        return switch (media, source) {
+        case (is Song, .favorites): String(localized: "Add or Remove Song from Favorites")
+        case (is Song, .playlist): String(localized: "Add or Remove Song from Playlist")
+        case (is Album, .favorites): String(localized: "Add or Remove Album from Favorites")
+        case (is Album, .playlist): String(localized: "Add or Remove Album from Playlist")
+        case (is Artist, .favorites): String(localized: "Add or Remove Artist from Favorites")
+        case (is Artist, .playlist): String(localized: "Add or Remove Artist from Playlist")
         default: ""
         }
     }
 
     var body: some View {
         AsyncButton(computedTitle, systemSymbol: symbol) {
-            let songs: [Song]
-
-            switch media {
-            case let album as Album:
-                songs = try await album.getSongs()
-            case let artist as Artist:
-                let artistAlbums = try await artist.getAlbums()
-
-                var artistSongs: [Song] = []
-                for album in artistAlbums {
-                    let albumSongs = try await album.getSongs()
-                    artistSongs.append(contentsOf: albumSongs)
-                }
-                songs = artistSongs
-            case let song as Song:
-                songs = [song]
-            default:
-                throw ViewError.missingData
-            }
-
+            let songs = try await ConnectionManager.command { try await $0.getSongs(for: media) }
             let existingSongs: [Song] = switch source {
-            case .queue:
-                mpd.queue.songs
             case .favorites:
                 mpd.playlists.favorites
             case .playlist:
@@ -183,7 +173,7 @@ private struct SourceToggleButton<Media: Mediable>: View {
 
             let existingFiles = Set(existingSongs.map(\.file))
 
-            let shouldRemove = forceRemove || songs.contains(where: { existingFiles.contains($0.file) })
+            let shouldRemove = songs.contains(where: { existingFiles.contains($0.file) })
 
             if shouldRemove {
                 try await ConnectionManager.command {

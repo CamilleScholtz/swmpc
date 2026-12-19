@@ -691,6 +691,7 @@
     },
     "Add or Remove Album from Queue" : {
       "comment" : "Context menu button title. Adds the album's songs to the playback queue, or removes them if already there.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -796,6 +797,7 @@
     },
     "Add or Remove Artist from Queue" : {
       "comment" : "Context menu button title. Adds all of the artist's songs to the playback queue, or removes them if already there.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -901,6 +903,7 @@
     },
     "Add or Remove Song from Queue" : {
       "comment" : "Context menu button title. Adds the song to the playback queue, or removes it if it is already there.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7383,6 +7386,7 @@
     },
     "Remove Album from Favorites" : {
       "comment" : "Context menu button title. Removes the album's songs from the Favorites playlist.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7418,6 +7422,7 @@
     },
     "Remove Album from Playlist" : {
       "comment" : "Context menu button title. Removes the album's songs from the playlist currently being viewed.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7453,6 +7458,7 @@
     },
     "Remove Album from Queue" : {
       "comment" : "Context menu button title. Removes the album's songs from the playback queue.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7491,6 +7497,7 @@
     },
     "Remove Artist from Favorites" : {
       "comment" : "Context menu button title. Removes all of the artist's songs from the Favorites playlist.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7526,6 +7533,7 @@
     },
     "Remove Artist from Playlist" : {
       "comment" : "Context menu button title. Removes all of the artist's songs from the playlist currently being viewed.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7561,6 +7569,7 @@
     },
     "Remove Artist from Queue" : {
       "comment" : "Context menu button title. Removes all of the artist's songs from the playback queue.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7602,6 +7611,7 @@
     },
     "Remove Song from Favorites" : {
       "comment" : "Context menu button title. Removes the song from the Favorites playlist.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7637,6 +7647,7 @@
     },
     "Remove Song from Playlist" : {
       "comment" : "Context menu button title. Removes the song from the playlist currently being viewed.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7672,6 +7683,7 @@
     },
     "Remove Song from Queue" : {
       "comment" : "Context menu button title. Removes the song from the playback queue.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

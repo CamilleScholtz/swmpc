@@ -117,41 +117,26 @@ public extension ConnectionManager where Mode == CommandMode {
             return
         }
 
-        let command: String
-        switch source {
-        case .queue:
-            command = "add"
-        case .playlist, .favorites:
-            guard let playlist = source.playlist else {
-                throw ConnectionManagerError.unsupportedOperation(
-                    "Playlist is required for this operation",
-                )
-            }
-
-            command = "playlistadd \(escape(playlist.name))"
-        case .database:
-            throw ConnectionManagerError.unsupportedOperation(
-                "Cannot add songs to the database",
-            )
-        }
-
-        let existingSongs = try await getSongs(from: source)
-        let songsToAdd = songs.filter { song in
-            !existingSongs.contains { $0.file == song.file }
-        }
-
-        guard !songsToAdd.isEmpty else {
+        if source == .queue {
+            try await run(songs.map { "add \(escape($0.file))" })
             return
         }
 
-        try await run(songsToAdd.map { "\(command) \(escape($0.file))" })
+        guard let playlist = source.playlist else {
+            throw ConnectionManagerError.unsupportedOperation("Cannot add songs to the database")
+        }
+        let existing = try await Set(getSongs(from: source).map(\.file))
+        let additions = songs.filter { !existing.contains($0.file) }
+        guard !additions.isEmpty else { return }
+
+        try await run(additions.map { "playlistadd \(escape(playlist.name)) \(escape($0.file))" })
     }
 
     /// Inserts songs into the queue directly after the current song, so they
     /// play next.
     ///
-    /// Songs already in the queue are left where they are. When there is no
-    /// current song, the songs are appended to the end of the queue instead.
+    /// Each request inserts new entries, even for files already queued.
+    /// Without a current song the entries are appended.
     ///
     /// - Parameter songs: The songs to insert, in the order they should play.
     /// - Throws: An error if the underlying command execution fails.
@@ -161,14 +146,7 @@ public extension ConnectionManager where Mode == CommandMode {
         }
 
         let current = try await getStatusData().song?.position
-        let queued = try await Set(getSongs(from: .queue).map(\.file))
-        let songsToAdd = songs.filter { !queued.contains($0.file) }
-
-        guard !songsToAdd.isEmpty else {
-            return
-        }
-
-        try await run(songsToAdd.enumerated().map { index, song in
+        try await run(songs.enumerated().map { index, song in
             if let current {
                 "addid \(escape(song.file)) \(Int(current) + 1 + index)"
             } else {

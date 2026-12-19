@@ -978,19 +978,13 @@ struct MPDProtocolTests {
         }
 
         @Test
-        func `Only songs the queue has not got are added`() async throws {
-            try await MPDStub.withServer(replies: [
-                MPDStub.reply(),
-                MPDStub.reply(MPDStub.song("a.flac", position: 0)),
-                MPDStub.reply(),
-            ]) { stub in
+        func `Appending preserves repeated entries without reading the queue`() async throws {
+            try await MPDStub.withServer { stub in
                 try await ConnectionManager<CommandMode>.command {
-                    try await $0.add(songs: [song("a.flac"),
-                                             song("b.flac")],
-                                     to: .queue)
+                    try await $0.add(songs: [song("a.flac"), song("a.flac")], to: .queue)
                 }
 
-                #expect(stub.lastCommands == ["add \"b.flac\""])
+                #expect(stub.commands == [["add \"a.flac\"", "add \"a.flac\""]])
             }
         }
 
@@ -1021,19 +1015,17 @@ struct MPDProtocolTests {
             try await MPDStub.withServer(replies: [
                 MPDStub.reply(["state: play"]
                     + MPDStub.song("a.flac", position: 1, identifier: 9)),
-                MPDStub.reply(),
-                MPDStub.reply(MPDStub.song("a.flac", position: 1)
-                    + MPDStub.song("b.flac", position: 2)),
-                MPDStub.reply(["Id: 10", "Id: 11"]),
+                MPDStub.reply(["Id: 10", "Id: 11", "Id: 12"]),
             ]) { stub in
                 try await ConnectionManager<CommandMode>.command {
-                    try await $0.addNext(songs: [song("b.flac"),
+                    try await $0.addNext(songs: [song("a.flac"),
                                                  song("c.flac"),
                                                  song("d.flac")])
                 }
 
-                #expect(stub.lastCommands == ["addid \"c.flac\" 2",
-                                              "addid \"d.flac\" 3"])
+                #expect(stub.lastCommands == ["addid \"a.flac\" 2",
+                                              "addid \"c.flac\" 3",
+                                              "addid \"d.flac\" 4"])
             }
         }
 
@@ -1041,8 +1033,6 @@ struct MPDProtocolTests {
         func `Songs added next are appended when nothing is current`() async throws {
             try await MPDStub.withServer(replies: [
                 MPDStub.reply(["state: stop"]),
-                MPDStub.reply(),
-                MPDStub.reply(),
                 MPDStub.reply(["Id: 1"]),
             ]) { stub in
                 try await ConnectionManager<CommandMode>.command {
@@ -1054,16 +1044,15 @@ struct MPDProtocolTests {
         }
 
         @Test
-        func `Adding nothing new sends nothing at all`() async throws {
+        func `Playlist additions still skip existing tracks`() async throws {
             try await MPDStub.withServer(replies: [
                 MPDStub.reply(),
                 MPDStub.reply(MPDStub.song("a.flac", position: 0)),
             ]) { stub in
                 try await ConnectionManager<CommandMode>.command {
-                    try await $0.add(songs: [song("a.flac")], to: .queue)
+                    try await $0.add(songs: [song("a.flac")], to: .favorites)
                 }
 
-                #expect(stub.commands.last != ["add \"a.flac\""])
                 #expect(stub.requests.count == 2)
             }
         }
