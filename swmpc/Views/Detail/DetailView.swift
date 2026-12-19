@@ -18,10 +18,6 @@ struct DetailView: View {
     @Environment(MPD.self) private var mpd
     @Environment(NavigationManager.self) private var navigator
 
-    #if os(macOS)
-        @Binding var showQueuePanel: Bool
-    #endif
-
     @State private var artwork: Artwork?
 
     #if os(iOS)
@@ -77,7 +73,7 @@ struct DetailView: View {
         .toolbar {
             ToolbarSpacer(.flexible)
 
-            if showQueuePanel {
+            if navigator.showQueuePanel {
                 ToolbarItem {
                     Text("Queue")
                         .font(.title3)
@@ -122,13 +118,13 @@ struct DetailView: View {
             }
 
             ToolbarItem {
-                Button(showQueuePanel ? "Hide Queue" : "Show Queue", systemSymbol: showQueuePanel ? .chevronRight : .musicNoteList) {
+                Button(navigator.showQueuePanel ? "Hide Queue" : "Show Queue", systemSymbol: navigator.showQueuePanel ? .chevronRight : .musicNoteList) {
                     withAnimation(.spring) {
-                        showQueuePanel.toggle()
+                        navigator.showQueuePanel.toggle()
                     }
                 }
                 .contentTransition(.symbolEffect(.replace.magic(fallback: .offUp)))
-                .animation(.snappy(duration: 0.25), value: showQueuePanel)
+                .animation(.snappy(duration: 0.25), value: navigator.showQueuePanel)
             }
         }
         #endif

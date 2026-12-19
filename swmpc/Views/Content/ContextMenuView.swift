@@ -101,6 +101,7 @@ struct ContextMenuView<Media: Mediable>: View {
 
 struct QueueInsertionButtons: View {
     let media: (any Mediable)?
+    var shortcuts = false
 
     var body: some View {
         AsyncButton("Play Next", systemSymbol: .textLineFirstAndArrowtriangleForward) {
@@ -110,6 +111,7 @@ struct QueueInsertionButtons: View {
                 try await connection.addNext(songs: songs)
             }
         }
+        .keyboardShortcut(shortcuts ? KeyboardShortcut(.return, modifiers: .command) : nil)
         .disabled(media == nil)
 
         AsyncButton("Add to Queue", systemSymbol: .textAppend) {
@@ -119,6 +121,7 @@ struct QueueInsertionButtons: View {
                 try await connection.add(songs: songs, to: .queue)
             }
         }
+        .keyboardShortcut(shortcuts ? KeyboardShortcut(.return, modifiers: [.command, .shift]) : nil)
         .disabled(media == nil)
     }
 }

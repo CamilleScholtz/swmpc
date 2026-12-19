@@ -116,6 +116,8 @@ struct AlbumView: View, Equatable {
         .accessibilityHint(Text("Opens the album"))
         .actionFeedback(feedback)
         #if os(macOS)
+            .focusable()
+            .focusedValue(\.queueMedia, album)
             .onHoverWithDebounce(handler: hoverHandler) { hovering in
                 isHovering = hovering
             }

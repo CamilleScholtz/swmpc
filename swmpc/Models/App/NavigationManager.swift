@@ -69,6 +69,11 @@ import SwiftUI
     /// presentation when non-nil.
     var intelligenceTarget: IntelligenceTarget?
 
+    #if os(macOS)
+        var showQueuePanel = false
+        var jumpToCurrentSong = 0
+    #endif
+
     /// Controls the presentation of the clear queue alert.
     var showClearQueueAlert = false
 
@@ -265,9 +270,9 @@ enum CategoryDestination: Identifiable, Codable, Hashable {
     ///            (3), or nil for other categories.
     var shortcut: KeyboardShortcut? {
         switch self {
-        case .albums: KeyboardShortcut("1", modifiers: [])
-        case .artists: KeyboardShortcut("2", modifiers: [])
-        case .songs: KeyboardShortcut("3", modifiers: [])
+        case .albums: KeyboardShortcut("1", modifiers: .command)
+        case .artists: KeyboardShortcut("2", modifiers: .command)
+        case .songs: KeyboardShortcut("3", modifiers: .command)
         default: nil
         }
     }

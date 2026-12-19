@@ -126,6 +126,8 @@ private struct MediaList: View {
     @Environment(MPD.self) private var mpd
 
     #if os(macOS)
+        @Environment(NavigationManager.self) private var navigator
+        @FocusState private var isFocused: Bool
         @State private var scrollTarget: ScrollTarget?
     #endif
 
@@ -160,15 +162,17 @@ private struct MediaList: View {
                 }
             }
             .mediaListStyle()
+            .focused($isFocused)
             .scrollToItem($scrollTarget)
-            .task {
+            .onChange(of: navigator.jumpToCurrentSong, initial: true) { old, new in
+                isFocused = true
                 guard let song = mpd.status.song,
                       mpd.queue.songs.contains(where: { $0.entryID == song.entryID })
                 else {
                     return
                 }
 
-                scrollTarget = ScrollTarget(id: song.entryID, animated: false)
+                scrollTarget = ScrollTarget(id: song.entryID, animated: old != new)
             }
         #endif
     }

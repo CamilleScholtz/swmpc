@@ -24,7 +24,6 @@ struct AppView: View {
     #endif
 
     #if os(macOS)
-        @State private var showQueuePanel = false
         @State private var columnVisibility: NavigationSplitViewVisibility = .all
     #endif
 
@@ -123,7 +122,7 @@ struct AppView: View {
                                 ScrollView {}
                                     .scrollContentBackground(.visible)
 
-                                DetailView(showQueuePanel: $showQueuePanel)
+                                DetailView()
                             }
                             .scrollEdgeEffectStyle(.soft, for: .vertical)
                         }
@@ -136,17 +135,17 @@ struct AppView: View {
                         .simultaneousGesture(
                             TapGesture()
                                 .onEnded {
-                                    guard showQueuePanel else {
+                                    guard navigator.showQueuePanel else {
                                         return
                                     }
 
                                     withAnimation(.spring) {
-                                        showQueuePanel = false
+                                        navigator.showQueuePanel = false
                                     }
                                 },
                         )
                         .overlay(alignment: .trailing) {
-                            if showQueuePanel {
+                            if navigator.showQueuePanel {
                                 QueueView()
                                     .frame(width: Layout.Size.contentWidth)
                                     .overlay(alignment: .leading) {

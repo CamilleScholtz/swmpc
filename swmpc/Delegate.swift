@@ -61,102 +61,7 @@ struct Delegate: App {
                     openWindow(id: "about")
                 }
             }
-            CommandMenu("Controls") {
-                AsyncButton(appDelegate.mpd.status.isPlaying ? "Pause" : "Play", systemSymbol: appDelegate.mpd.status.isPlaying == true ? .pauseFill : .playFill) {
-                    try await ConnectionManager.command {
-                        try await $0.pause(appDelegate.mpd.status.isPlaying)
-                    }
-                }
-                .keyboardShortcut(.space)
-
-                AsyncButton("Next Song", systemSymbol: .forwardFill) {
-                    try await ConnectionManager.command {
-                        try await $0.next()
-                    }
-                }
-                .keyboardShortcut(.downArrow, modifiers: [.command])
-
-                AsyncButton("Previous Song", systemSymbol: .backwardFill) {
-                    try await ConnectionManager.command {
-                        try await $0.previous()
-                    }
-                }
-                .keyboardShortcut(.upArrow, modifiers: [.command])
-
-                Divider()
-
-                AsyncButton("Add Current Song to Favorites", systemSymbol: .heartFill) {
-                    guard let song = appDelegate.mpd.status.song else {
-                        return
-                    }
-
-                    let isFavorited = appDelegate.mpd.playlists.favorites.contains { $0.file == song.file }
-
-                    if isFavorited {
-                        try await ConnectionManager.command {
-                            try await $0.remove(songs: [song], from: .favorites)
-                        }
-                    } else {
-                        try await ConnectionManager.command {
-                            try await $0.add(songs: [song], to: .favorites)
-                        }
-                    }
-                }
-                .keyboardShortcut("l", modifiers: [.command, .option])
-
-                Button("Search Library", systemSymbol: .magnifyingglass) {
-                    NotificationCenter.default.post(name: .startSearchingNotication, object: nil)
-                }
-                .keyboardShortcut("f", modifiers: [.command])
-
-                Divider()
-
-                AsyncButton("Toggle Repeat", systemSymbol: .repeat) {
-                    try await ConnectionManager.command {
-                        try await $0.setRepeatMode(appDelegate.mpd.status.repeatMode.next)
-                    }
-                }
-                .keyboardShortcut("r", modifiers: [.command])
-
-                Menu("Repeat") {
-                    RepeatModePicker(mode: appDelegate.mpd.status.repeatMode)
-                }
-
-                AsyncButton("Toggle Shuffle", systemSymbol: .shuffle) {
-                    try await ConnectionManager.command {
-                        try await $0.random(!(appDelegate.mpd.status.isRandom ?? false))
-                    }
-                }
-                .keyboardShortcut("s", modifiers: [.command])
-
-                Divider()
-
-                AsyncButton("Toggle Consume", systemSymbol: .flame) {
-                    try await ConnectionManager.command {
-                        try await $0.consume(!(appDelegate.mpd.status.isConsume ?? false))
-                    }
-                }
-
-                AsyncButton("Clear Queue", systemSymbol: .trash) {
-                    if NSEvent.modifierFlags.contains(.shift) {
-                        try await ConnectionManager.command {
-                            try await $0.clearQueue()
-                        }
-                    } else {
-                        navigator.showClearQueueAlert = true
-                    }
-                }
-                .keyboardShortcut(.delete, modifiers: [.command, .option])
-
-                Divider()
-
-                AsyncButton("Reload Library", systemSymbol: .arrowClockwise) {
-                    try await ConnectionManager.command {
-                        try await $0.update()
-                    }
-                }
-                .keyboardShortcut("r", modifiers: [.command, .option])
-            }
+            PlaybackCommands(mpd: appDelegate.mpd, navigator: navigator)
 
             if let playlists = appDelegate.mpd.playlists.playlists {
                 CommandMenu("Playlists") {
@@ -530,6 +435,184 @@ struct Delegate: App {
                 popoverAnchor = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
                 statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
             }
+        }
+    }
+#endif
+
+#if os(macOS)
+    extension FocusedValues {
+        @Entry var queueMedia: (any Mediable)?
+    }
+
+    private struct PlaybackCommands: Commands {
+        let mpd: MPD
+        let navigator: NavigationManager
+        @FocusedValue(\.queueMedia) private var focusedMedia
+
+        private var canSeek: Bool {
+            (mpd.status.song?.duration ?? 0) > 0 && mpd.status.state != .stop
+        }
+
+        var body: some Commands {
+            CommandMenu("Controls") {
+                AsyncButton(mpd.status.isPlaying ? "Pause" : "Play", systemSymbol: mpd.status.isPlaying == true ? .pauseFill : .playFill) {
+                    try await ConnectionManager.command {
+                        try await $0.pause(mpd.status.isPlaying)
+                    }
+                }
+                .keyboardShortcut(.space, modifiers: [])
+
+                AsyncButton("Stop", systemSymbol: .stopFill) {
+                    try await ConnectionManager.command { try await $0.stop() }
+                }
+                .keyboardShortcut(".")
+
+                AsyncButton("Next Song", systemSymbol: .forwardFill) {
+                    try await ConnectionManager.command {
+                        try await $0.next()
+                    }
+                }
+                .keyboardShortcut(.rightArrow, modifiers: [])
+
+                AsyncButton("Previous Song", systemSymbol: .backwardFill) {
+                    try await ConnectionManager.command {
+                        try await $0.previous()
+                    }
+                }
+                .keyboardShortcut(.leftArrow, modifiers: [])
+
+                AsyncButton("Skip Forward 10 Seconds", systemSymbol: .goforward10) {
+                    try await ConnectionManager.command { try await $0.seekRelative(seconds: 10) }
+                }
+                .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
+                .disabled(!canSeek)
+
+                AsyncButton("Skip Back 10 Seconds", systemSymbol: .gobackward10) {
+                    try await ConnectionManager.command { try await $0.seekRelative(seconds: -10) }
+                }
+                .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
+                .disabled(!canSeek)
+
+                Divider()
+
+                VolumeCommands(status: mpd.status)
+
+                Divider()
+
+                AsyncButton("Add Current Song to Favorites", systemSymbol: .heartFill) {
+                    guard let song = mpd.status.song else {
+                        return
+                    }
+
+                    let isFavorited = mpd.playlists.favorites.contains { $0.file == song.file }
+
+                    if isFavorited {
+                        try await ConnectionManager.command {
+                            try await $0.remove(songs: [song], from: .favorites)
+                        }
+                    } else {
+                        try await ConnectionManager.command {
+                            try await $0.add(songs: [song], to: .favorites)
+                        }
+                    }
+                }
+                .keyboardShortcut("l", modifiers: [.command, .option])
+
+                Button("Search Library", systemSymbol: .magnifyingglass) {
+                    NotificationCenter.default.post(name: .startSearchingNotication, object: nil)
+                }
+                .keyboardShortcut("f", modifiers: [.command])
+
+                Divider()
+
+                AsyncButton("Toggle Repeat", systemSymbol: .repeat) {
+                    try await ConnectionManager.command {
+                        try await $0.setRepeatMode(mpd.status.repeatMode.next)
+                    }
+                }
+                .keyboardShortcut("r", modifiers: [.command])
+
+                Menu("Repeat") {
+                    RepeatModePicker(mode: mpd.status.repeatMode)
+                }
+
+                AsyncButton("Toggle Shuffle", systemSymbol: .shuffle) {
+                    try await ConnectionManager.command {
+                        try await $0.random(!(mpd.status.isRandom ?? false))
+                    }
+                }
+                .keyboardShortcut("r", modifiers: [.command, .shift])
+
+                Divider()
+
+                AsyncButton("Toggle Consume", systemSymbol: .flame) {
+                    try await ConnectionManager.command {
+                        try await $0.consume(!(mpd.status.isConsume ?? false))
+                    }
+                }
+
+                Divider()
+
+                QueueInsertionButtons(media: focusedMedia, shortcuts: true)
+
+                Button(navigator.showQueuePanel ? "Hide Queue" : "Show Queue", systemSymbol: .musicNoteList) {
+                    withAnimation(.spring) { navigator.showQueuePanel.toggle() }
+                }
+                .keyboardShortcut("u", modifiers: [.command, .option])
+
+                Button("Show Current Song", systemSymbol: .dotViewfinder) {
+                    withAnimation(.spring) { navigator.showQueuePanel = true }
+                    navigator.jumpToCurrentSong += 1
+                }
+                .keyboardShortcut("l")
+                .disabled(mpd.status.song == nil)
+
+                AsyncButton("Clear Queue", systemSymbol: .trash) {
+                    if NSEvent.modifierFlags.contains(.shift) {
+                        try await ConnectionManager.command {
+                            try await $0.clearQueue()
+                        }
+                    } else {
+                        navigator.showClearQueueAlert = true
+                    }
+                }
+                .keyboardShortcut(.delete, modifiers: [.command, .option])
+                .disabled(mpd.queue.songs.isEmpty)
+
+                Divider()
+
+                AsyncButton("Reload Library", systemSymbol: .arrowClockwise) {
+                    try await ConnectionManager.command {
+                        try await $0.update()
+                    }
+                }
+                .keyboardShortcut("r", modifiers: [.command, .option])
+            }
+        }
+    }
+
+    private struct VolumeCommands: View {
+        let status: StatusManager
+
+        var body: some View {
+            let volume = status.volume ?? -1
+            AsyncButton("Increase Volume", systemSymbol: .speakerPlusFill) {
+                try await ConnectionManager.command { try await $0.setVolume(min(100, volume + 5)) }
+            }
+            .keyboardShortcut(.upArrow)
+            .disabled(!(0..<100).contains(volume))
+
+            AsyncButton("Decrease Volume", systemSymbol: .speakerMinusFill) {
+                try await ConnectionManager.command { try await $0.setVolume(max(0, volume - 5)) }
+            }
+            .keyboardShortcut(.downArrow)
+            .disabled(!(1...100).contains(volume))
+
+            AsyncButton(volume == 0 ? "Unmute" : "Mute", systemSymbol: .speakerSlashFill) {
+                try await status.toggleMute()
+            }
+            .keyboardShortcut(.downArrow, modifiers: [.command, .option])
+            .disabled(volume < 0 || (volume == 0 && status.volumeBeforeMute == nil))
         }
     }
 #endif

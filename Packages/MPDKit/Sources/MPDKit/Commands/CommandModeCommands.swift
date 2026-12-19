@@ -336,6 +336,11 @@ public extension ConnectionManager where Mode == CommandMode {
                        mode.isSingle ? "single 1" : "single 0"])
     }
 
+    /// Relative seeks use the server clock, even across repeated key presses.
+    func seekRelative(seconds: Int) async throws {
+        try await run(["seekcur \(seconds >= 0 ? "+" : "")\(seconds)"])
+    }
+
     /// Seek to a specific position in the currently playing song.
     ///
     /// - Parameter value: The position to seek to, represented as a `Double` in

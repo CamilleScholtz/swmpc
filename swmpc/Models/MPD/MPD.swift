@@ -95,6 +95,9 @@ import OSLog
     /// returns, and since it no longer owns `connection` it can do no harm on
     /// its way out.
     func reinitialize() {
+        #if os(macOS)
+            status.resetMute()
+        #endif
         updateLoopTask?.cancel()
         resyncTask?.cancel()
         cancelRefreshes()

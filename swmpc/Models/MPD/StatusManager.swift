@@ -43,6 +43,24 @@ import WidgetKit
     /// The current volume level (0-100).
     private(set) var volume: Int?
 
+    #if os(macOS)
+        private(set) var volumeBeforeMute: Int?
+
+        func toggleMute() async throws {
+            guard let volume, (0...100).contains(volume) else { return }
+            if volume > 0 {
+                volumeBeforeMute = volume
+                try await ConnectionManager.command { try await $0.setVolume(0) }
+            } else if let volumeBeforeMute {
+                try await ConnectionManager.command { try await $0.setVolume(volumeBeforeMute) }
+            }
+        }
+
+        func resetMute() {
+            volumeBeforeMute = nil
+        }
+    #endif
+
     /// The current decoded stream bitrate in kilobits per second.
     private(set) var bitrate: Int?
 
@@ -188,7 +206,11 @@ import WidgetKit
             updateNowPlayingSong()
         }
 
-        _ = volume.update(to: data.volume)
+        if volume.update(to: data.volume), data.volume != 0 {
+            #if os(macOS)
+                resetMute()
+            #endif
+        }
         _ = bitrate.update(to: data.bitrate)
         _ = audioFormat.update(to: data.audioFormat)
 
