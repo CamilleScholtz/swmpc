@@ -21,6 +21,7 @@ struct ServerEditView: View {
     @State private var host: String
     @State private var port: Int
     @State private var password: String
+    @State private var storageError: Error?
     @State private var artworkGetter: ArtworkGetter
 
     @State private var streamingPort: Int?
@@ -73,13 +74,17 @@ struct ServerEditView: View {
                     }
                     .keyboardShortcut(.cancelAction)
 
-                    if !isNew {
+                    if let server {
                         Button("Delete") {
-                            serverManager.remove(server!)
-                            if serverManager.selectedServer == nil {
-                                mpd.reinitialize()
+                            do {
+                                try serverManager.remove(server)
+                                if serverManager.selectedServer == nil {
+                                    mpd.reinitialize()
+                                }
+                                dismiss()
+                            } catch {
+                                storageError = error
                             }
-                            dismiss()
                         }
                         .foregroundStyle(.red)
                     }
@@ -161,6 +166,11 @@ struct ServerEditView: View {
                 Text("Configure an httpd output in MPD to stream audio. Use the lame encoder with MP3 format for compatibility (e.g., encoder \"lame\", port \"8000\", q \"5\").")
             }
         }
+        .alert("Error", item: $storageError) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { error in
+            Text(error.localizedDescription)
+        }
         #if os(macOS)
         .formStyle(.grouped)
         #endif
@@ -177,11 +187,11 @@ struct ServerEditView: View {
             streamingPort: streamingPort,
         )
 
-        if isNew {
-            serverManager.add(updatedServer)
-            serverManager.select(updatedServer)
-        } else {
-            serverManager.update(updatedServer)
+        do {
+            try serverManager.save(updatedServer)
+        } catch {
+            storageError = error
+            return
         }
 
         if serverManager.selectedServerID == updatedServer.id {

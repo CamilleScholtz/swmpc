@@ -7,45 +7,55 @@
 
 import Foundation
 
-private let appGroupID = "group.com.camille.swmpc"
-private let configKey = "widgetServerConfig"
+/// Only the endpoint and its identity are written to the App Group container.
+public nonisolated struct WidgetServerConfig: Codable, Equatable, Sendable {
+    private static let appGroupID = "group.com.camille.swmpc"
+    private static let passwords = KeychainStore(service: "com.camille.swmpc.mpd",
+                                                 accessGroup: appGroupID)
 
-/// Server configuration shared with the widget via App Groups.
-public nonisolated struct WidgetServerConfig: Codable, Sendable {
+    public let id: UUID
     public let host: String
     public let port: Int
-    public let password: String?
 
-    public init(host: String, port: Int, password: String?) {
+    public init(id: UUID, host: String, port: Int) {
+        self.id = id
         self.host = host
         self.port = port
-        self.password = password
     }
 
-    public static func save(_ config: WidgetServerConfig) {
-        guard let container = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: appGroupID,
-        ) else {
+    // A widget holding the old endpoint during an edit must never pick up
+    // the replacement endpoint's password.
+    private var account: String { "\(id.uuidString):\(port):\(host)" }
+
+    public func password() throws -> String {
+        try Self.passwords.string(for: account) ?? ""
+    }
+
+    public func setPassword(_ password: String?) throws {
+        try Self.passwords.set(password, for: account)
+    }
+
+    private static var url: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID)?
+            .appendingPathComponent("widgetServerConfig")
+    }
+
+    public static func save(_ config: WidgetServerConfig?) {
+        guard let url else { return }
+        guard let config else {
+            try? FileManager.default.removeItem(at: url)
             return
         }
-
-        let url = container.appendingPathComponent(configKey)
-        if let data = try? JSONEncoder().encode(config) {
-            try? data.write(to: url)
+        do {
+            try JSONEncoder().encode(config).write(to: url, options: .atomic)
+        } catch {
+            // Do not leave a previous server (or a legacy plaintext password) behind.
+            try? FileManager.default.removeItem(at: url)
         }
     }
 
     public static func load() -> WidgetServerConfig? {
-        guard let container = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: appGroupID,
-        ),
-            let data = try? Data(contentsOf: container.appendingPathComponent(
-                configKey,
-            ))
-        else {
-            return nil
-        }
-
+        guard let url, let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(WidgetServerConfig.self, from: data)
     }
 }

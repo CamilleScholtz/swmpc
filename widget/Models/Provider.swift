@@ -54,9 +54,8 @@ struct Provider: TimelineProvider {
     }
 
     private func fetchEntry() async -> NowPlayingEntry {
-        configureConnection()
-
         do {
+            try configureConnection()
             let statusData = try await ConnectionManager.command {
                 try await $0.getStatusData()
             }
@@ -93,15 +92,10 @@ struct Provider: TimelineProvider {
         }
     }
 
-    private func configureConnection() {
-        guard let config = WidgetServerConfig.load() else {
-            return
+    private func configureConnection() throws {
+        ConnectionConfiguration.server = try WidgetServerConfig.load().map { config in
+            try Server(id: config.id, host: config.host, port: config.port,
+                       password: config.password())
         }
-
-        ConnectionConfiguration.server = Server(
-            host: config.host,
-            port: config.port,
-            password: config.password ?? "",
-        )
     }
 }

@@ -152,12 +152,18 @@ struct SettingsView: View {
         @State private var bonjour = BonjourManager()
         @State private var showingAddServer = false
         @State private var serverToEdit: Server?
+        @State private var storageError: Error?
 
         var body: some View {
             Form {
                 serversSection
                 statusSection
                 discoverySection
+            }
+            .alert("Error", item: $storageError) { _ in
+                Button("OK", role: .cancel) {}
+            } message: { error in
+                Text(error.localizedDescription)
             }
             .sheet(isPresented: $showingAddServer) {
                 ServerEditView(server: nil)
@@ -188,7 +194,13 @@ struct SettingsView: View {
                     }
                     #if os(iOS)
                     .onDelete { offsets in
-                        serverManager.remove(atOffsets: offsets)
+                        do {
+                            for server in offsets.map({ serverManager.servers[$0] }) {
+                                try serverManager.remove(server)
+                            }
+                        } catch {
+                            storageError = error
+                        }
                         if serverManager.selectedServer == nil {
                             mpd.reinitialize()
                         }
@@ -220,8 +232,12 @@ struct SettingsView: View {
 
         @ViewBuilder
         private var statusSection: some View {
-            if !mpd.state.isConnectionReady,
-               let description = mpd.state.failureDescription
+            if let error = serverManager.storageError {
+                Section("Error") {
+                    Text(error.localizedDescription)
+                }
+            } else if !mpd.state.isConnectionReady,
+                      let description = mpd.state.failureDescription
             {
                 Section("Error") {
                     Text(description)
@@ -242,8 +258,12 @@ struct SettingsView: View {
                         Button {
                             let server = Server(from: discovered)
 
-                            serverManager.add(server)
-                            serverManager.select(server)
+                            do {
+                                try serverManager.save(server)
+                            } catch {
+                                storageError = error
+                                return
+                            }
                             mpd.reinitialize()
 
                             serverToEdit = server

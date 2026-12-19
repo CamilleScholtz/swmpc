@@ -18,130 +18,133 @@ extension Server {
         host = discovered.host
         port = discovered.port
     }
+
+    fileprivate var endpoint: WidgetServerConfig {
+        WidgetServerConfig(id: id, host: host, port: port)
+    }
 }
 
-/// Manages the list of saved MPD server configurations.
-///
-/// Handles persistence of server configurations to UserDefaults and tracks the
-/// currently selected server. Changes to the server list or selection are
-/// automatically persisted.
-@Observable final class ServerManager {
-    /// All saved server configurations.
-    private(set) var servers: [Server] = []
+/// The defaults representation deliberately has no password field.
+private struct SavedServer: Codable {
+    let endpoint: WidgetServerConfig
+    let name: String
+    let artworkGetter: ArtworkGetter
+    let streamingPort: Int?
 
-    /// The ID of the currently selected server.
-    var selectedServerID: UUID? {
-        didSet {
-            if let id = selectedServerID {
-                UserDefaults.standard.set(id.uuidString, forKey:
-                    Setting.selectedServerID)
-            } else {
-                UserDefaults.standard.removeObject(forKey:
-                    Setting.selectedServerID)
-            }
-
-            syncSelectedServer()
-        }
+    init(_ server: Server) {
+        endpoint = server.endpoint
+        name = server.name
+        artworkGetter = server.artworkGetter
+        streamingPort = server.streamingPort
     }
 
-    /// The currently selected server, if any.
-    var selectedServer: Server? {
-        guard let id = selectedServerID else {
-            return nil
-        }
+    func server() throws -> Server {
+        try Server(id: endpoint.id, name: name, host: endpoint.host, port: endpoint.port,
+                   password: endpoint.password(), artworkGetter: artworkGetter,
+                   streamingPort: streamingPort)
+    }
+}
 
-        return servers.first { $0.id == id }
+/// Manages server profiles in defaults and their passwords in the shared Keychain.
+@Observable final class ServerManager {
+    private(set) var servers: [Server] = []
+    private(set) var selectedServerID: UUID?
+    private(set) var storageError: Error?
+
+    var selectedServer: Server? {
+        servers.first { $0.id == selectedServerID }
     }
 
     init() {
         load()
     }
 
-    /// Adds a new server to the list and persists the change.
-    func add(_ server: Server) {
-        servers.append(server)
-        save()
-    }
-
-    /// Updates an existing server and persists the change.
-    func update(_ server: Server) {
-        guard let index = servers.firstIndex(where: { $0.id
-                == server.id
-        }) else {
-            return
+    /// Adds or updates a server. A failed Keychain write must not dismiss the
+    /// editor or replace the saved configuration with an unusable one.
+    func save(_ server: Server) throws {
+        try retryLoadIfNeeded()
+        let old = servers.first { $0.id == server.id }
+        var updated = servers
+        if let index = updated.firstIndex(where: { $0.id == server.id }) {
+            updated[index] = server
+        } else {
+            updated.append(server)
         }
 
-        servers[index] = server
-        save()
+        let data = try JSONEncoder().encode(updated.map(SavedServer.init))
+        if old?.password != server.password || old?.endpoint != server.endpoint {
+            if !server.password.isEmpty || old?.password.isEmpty == false {
+                try server.endpoint.setPassword(server.password)
+            }
+            if let old, old.endpoint != server.endpoint, !old.password.isEmpty {
+                try old.endpoint.setPassword(nil)
+            }
+        }
+        UserDefaults.standard.set(data, forKey: Setting.servers)
+        servers = updated
+        if old == nil || selectedServerID == server.id {
+            select(server)
+        }
+    }
 
+    func remove(_ server: Server) throws {
+        try retryLoadIfNeeded()
+        let updated = servers.filter { $0.id != server.id }
+        let data = try JSONEncoder().encode(updated.map(SavedServer.init))
+        if !server.password.isEmpty {
+            try server.endpoint.setPassword(nil)
+        }
+        UserDefaults.standard.set(data, forKey: Setting.servers)
+        servers = updated
         if selectedServerID == server.id {
-            syncSelectedServer()
+            select(nil)
         }
     }
 
-    /// Removes a server from the list and persists the change.
-    ///
-    /// If the removed server was selected, the selection is cleared.
-    func remove(_ server: Server) {
-        servers.removeAll { $0.id == server.id }
-        if selectedServerID == server.id {
-            selectedServerID = nil
-        }
-
-        save()
-    }
-
-    /// Removes servers at the specified offsets.
-    func remove(atOffsets offsets: IndexSet) {
-        let removedIDs = offsets.map { servers[$0].id }
-        servers.remove(atOffsets: offsets)
-        if let selectedID = selectedServerID, removedIDs.contains(selectedID) {
-            selectedServerID = nil
-        }
-
-        save()
-    }
-
-    /// Selects a server by its ID.
     func select(_ server: Server?) {
         selectedServerID = server?.id
-    }
-
-    /// Loads the server list and selection from UserDefaults.
-    private func load() {
-        if let data = UserDefaults.standard.data(forKey: Setting.servers),
-           let decoded = try? JSONDecoder().decode([Server].self, from: data)
-        {
-            servers = decoded
-        }
-
-        if let idString = UserDefaults.standard.string(forKey:
-            Setting.selectedServerID),
-            let id = UUID(uuidString: idString)
-        {
-            selectedServerID = id
-        }
-
+        UserDefaults.standard.set(selectedServerID?.uuidString, forKey: Setting.selectedServerID)
         syncSelectedServer()
     }
 
-    /// Persists the server list to UserDefaults.
-    private func save() {
-        if let data = try? JSONEncoder().encode(servers) {
-            UserDefaults.standard.set(data, forKey: Setting.servers)
+    /// If the Keychain was unavailable at launch, never overwrite the
+    /// original profiles with a partial list or drop an unmigrated secret.
+    private func retryLoadIfNeeded() throws {
+        if storageError != nil {
+            load()
+            if let storageError { throw storageError }
         }
     }
 
-    /// Updates the shared connection configuration with the selected server.
+    private func load() {
+        let defaults = UserDefaults.standard
+        selectedServerID = defaults.string(forKey: Setting.selectedServerID)
+            .flatMap(UUID.init(uuidString:))
+        storageError = nil
+        defer { syncSelectedServer() }
+
+        guard let data = defaults.data(forKey: Setting.servers) else { return }
+        do {
+            let decoder = JSONDecoder()
+            if let profiles = try? decoder.decode([SavedServer].self, from: data) {
+                servers = try profiles.map { try $0.server() }
+            } else {
+                // Older versions encoded Server directly. Only replace that
+                // copy once every password has reached the Keychain.
+                servers = try decoder.decode([Server].self, from: data)
+                for server in servers where !server.password.isEmpty {
+                    try server.endpoint.setPassword(server.password)
+                }
+                defaults.set(try JSONEncoder().encode(servers.map(SavedServer.init)),
+                             forKey: Setting.servers)
+            }
+        } catch {
+            storageError = error
+        }
+    }
+
     private func syncSelectedServer() {
         ConnectionConfiguration.server = selectedServer
-
-        if let server = selectedServer {
-            WidgetServerConfig.save(WidgetServerConfig(
-                host: server.host,
-                port: server.port,
-                password: server.password.isEmpty ? nil : server.password,
-            ))
-        }
+        WidgetServerConfig.save(selectedServer?.endpoint)
     }
 }
