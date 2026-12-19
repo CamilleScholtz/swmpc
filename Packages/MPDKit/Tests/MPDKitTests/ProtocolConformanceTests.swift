@@ -60,6 +60,20 @@ struct MPDProtocolTests {
         }
 
         @Test
+        func `An already cancelled task does not start a handshake`() async throws {
+            try await MPDStub.withServer { _ in
+                let attempt = Task {
+                    withUnsafeCurrentTask { $0?.cancel() }
+                    try await ConnectionManager<CommandMode>().connect()
+                }
+
+                await #expect(throws: CancellationError.self) {
+                    try await attempt.value
+                }
+            }
+        }
+
+        @Test
         func `A server that never finishes its greeting is given up on`() async throws {
             try await MPDStub.withServer(greeting: "") { _ in
                 let connection = ConnectionManager<CommandMode>()
@@ -940,6 +954,53 @@ struct MPDProtocolTests {
                 let find = ["find \"(track == '1')\" sort albumartistsort"]
 
                 #expect(stub.commands == [["tagtypes"], find, find])
+            }
+        }
+
+        @Test
+        func `An already cancelled query leaves the connection usable`() async throws {
+            try await MPDStub.withServer(replies: [Self.available]) { stub in
+                try await ConnectionManager.command { connection in
+                    _ = try await connection.getAlbums()
+                    let query = Task {
+                        withUnsafeCurrentTask { $0?.cancel() }
+                        return try await connection.getAlbums()
+                    }
+
+                    await #expect(throws: CancellationError.self) {
+                        try await query.value
+                    }
+                    try await connection.run(["ping"])
+                }
+
+                #expect(stub.requests.count == 3)
+                #expect(stub.lastCommands == ["ping"])
+            }
+        }
+
+        @Test
+        func `Cancelling a query mid-reply discards the connection`() async throws {
+            try await MPDStub.withServer(replies: [
+                Self.available, Data("file: a.flac\n".utf8),
+            ]) { stub in
+                let connection = ConnectionManager<CommandMode>()
+                try await connection.connect()
+                let query = Task { try await connection.getAlbums() }
+                defer { query.cancel() }
+
+                let deadline = ContinuousClock.now + .seconds(2)
+                while stub.requests.count < 2, ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(5))
+                }
+                try #require(stub.requests.count == 2)
+                query.cancel()
+                await #expect(throws: CancellationError.self) {
+                    try await query.value
+                }
+                await #expect(throws: ConnectionManagerError.connectionUnexpectedClosure) {
+                    try await connection.run(["ping"])
+                }
+                #expect(stub.requests.count == 2)
             }
         }
 

@@ -100,6 +100,8 @@ public actor ConnectionManager<Mode: ConnectionMode> {
     public func connect(timeout: Duration = .seconds(5)) async throws
         -> AsyncStream<ConnectionState>
     {
+        try Task.checkCancellation()
+
         guard connection == nil else {
             throw ConnectionManagerError.connectionFailure(
                 "Connection already established",
@@ -318,6 +320,8 @@ public actor ConnectionManager<Mode: ConnectionMode> {
     /// - Throws: An error if the connection is not ready or if the send
     ///           operation encounters an error.
     func writeLine(_ line: String) async throws {
+        // A cancelled send tears down the socket, even before writing a byte.
+        try Task.checkCancellation()
         let connection = try ensureConnection()
 
         guard let data = (line + "\n").data(using: .utf8) else {
@@ -326,7 +330,13 @@ public actor ConnectionManager<Mode: ConnectionMode> {
             )
         }
 
-        try await connection.send(data)
+        do {
+            try await connection.send(data)
+        } catch {
+            disconnect()
+            try Task.checkCancellation()
+            throw error
+        }
     }
 
     /// Escapes a given string for safe inclusion in MPD commands.
@@ -536,20 +546,24 @@ public actor ConnectionManager<Mode: ConnectionMode> {
     ///           operation encounters an error.
     private func receiveDataChunk(remaining: Int? = nil) async throws {
         let connection = try ensureConnection()
+        let limit = min(remaining ?? Mode.bufferSize, Mode.bufferSize)
 
-        let chunk: Data = if let remaining, remaining <= Mode.bufferSize {
-            try await connection.receive(atLeast: 1, atMost:
-                remaining).content
-        } else {
-            try await connection.receive(atLeast: 1, atMost:
-                Mode.bufferSize).content
+        do {
+            // The first receive starts the connection. The handshake task may
+            // already be cancelled by the time it reaches this actor.
+            try Task.checkCancellation()
+            let chunk = try await connection.receive(atLeast: 1, atMost: limit).content
+            guard !chunk.isEmpty else {
+                throw ConnectionManagerError.connectionUnexpectedClosure
+            }
+
+            buffer.append(contentsOf: chunk)
+        } catch {
+            // Once a reply is interrupted, the next command can't safely read it.
+            disconnect()
+            try Task.checkCancellation()
+            throw error
         }
-
-        if chunk.isEmpty {
-            throw ConnectionManagerError.connectionUnexpectedClosure
-        }
-
-        buffer.append(contentsOf: chunk)
     }
 
     /// Groups an array of lines into chunks, starting a new chunk when a line
@@ -738,8 +752,8 @@ public actor ConnectionManager<Mode: ConnectionMode> {
             let lines = try await run(commands)
 
             return try parseArray(lines, as: type, indexed: indexed)
-        } catch {
-            if commands.count > 1 {
+        } catch let error as ConnectionManagerError {
+            if case .commandFailed = error, commands.count > 1 {
                 _ = try? await run(["tagtypes all"])
             }
 
