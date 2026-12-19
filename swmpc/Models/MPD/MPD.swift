@@ -94,6 +94,7 @@ import OSLog
     func reinitialize() {
         updateLoopTask?.cancel()
         resyncTask?.cancel()
+        queue.invalidate()
 
         if let connection {
             self.connection = nil
@@ -244,6 +245,7 @@ import OSLog
                     return
                 }
                 self.connection = nil
+                queue.invalidate()
                 state.connectionState = .failed(reason: error.localizedDescription)
                 state.protocolVersion = nil
                 state.error = error
@@ -314,10 +316,13 @@ import OSLog
                                 on connection: ConnectionManager<some ConnectionMode>)
         async throws
     {
+        var revision: QueueRevision?
         if !Set(events).isDisjoint(with: [.queue, .player, .options, .mixer]) {
-            try await refresh { try await status.set(on: connection) }
+            try await refresh { revision = try await status.set(on: connection) }
         }
         if events.contains(.queue) {
+            try Task.checkCancellation()
+            queue.pendingRevision = revision
             try await refresh { try await queue.set(on: connection) }
         }
         if events.contains(.playlists) {

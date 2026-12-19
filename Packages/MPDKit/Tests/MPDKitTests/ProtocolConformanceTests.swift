@@ -196,6 +196,53 @@ struct MPDProtocolTests {
         }
     }
 
+    @Suite("Queue synchronization")
+    struct QueueSyncTests {
+        @Test
+        func `Deltas replace by position, append and truncate without reloading`() async throws {
+            try await MPDStub.withServer(replies: [
+                MPDStub.tagTypes(),
+                MPDStub.reply(MPDStub.song("a", position: 0) + MPDStub.song("b", position: 1)),
+                MPDStub.reply(MPDStub.song("c", position: 1) + MPDStub.song("d", position: 2)),
+                MPDStub.reply(),
+            ]) { stub in
+                try await ConnectionManager.command { connection in
+                    let initial = try await connection.getQueue(updating: [], from: nil, to: nil)
+                    let grown = QueueRevision(fields: ["playlist": "8", "playlistlength": "3"])
+                    let added = try await connection.getQueue(updating: initial, from: 7, to: grown)
+                    #expect(added.map(\.file) == ["a", "c", "d"])
+                    let shorter = QueueRevision(fields: ["playlist": "9", "playlistlength": "1"])
+                    let trimmed = try await connection.getQueue(updating: added, from: 8, to: shorter)
+                    #expect(trimmed.map(\.file) == ["a"])
+                    _ = try await connection.getQueue(updating: trimmed, from: 9, to: shorter)
+                }
+                #expect(stub.commands == [["tagtypes"], ["playlistinfo"], ["plchanges 7"], ["plchanges 8"]])
+            }
+        }
+
+        @Test
+        func `Broken or rejected deltas and version resets fall back to playlistinfo`() async throws {
+            for reply in [MPDStub.reply(MPDStub.song("gap", position: 1)),
+                          MPDStub.reply(MPDStub.song("missing position")),
+                          MPDStub.failure(command: "plchanges")] {
+                try await MPDStub.withServer(replies: [
+                    MPDStub.tagTypes(), reply,
+                    MPDStub.reply(MPDStub.song("a", position: 0)),
+                    MPDStub.reply(MPDStub.song("b", position: 0)),
+                ]) { stub in
+                    try await ConnectionManager.command { connection in
+                        let revision = QueueRevision(fields: ["playlist": "2", "playlistlength": "1"])
+                        let songs = try await connection.getQueue(updating: [], from: 1, to: revision)
+                        #expect(songs.map(\.file) == ["a"])
+                        let reset = try await connection.getQueue(updating: songs, from: 3, to: revision)
+                        #expect(reset.map(\.file) == ["b"])
+                    }
+                    #expect(stub.commands == [["tagtypes"], ["plchanges 1"], ["playlistinfo"], ["playlistinfo"]])
+                }
+            }
+        }
+    }
+
     @Suite("Player status")
     struct StatusTests {
         /// A status response carrying everything MPDKit reads, followed by
@@ -234,6 +281,8 @@ struct MPDProtocolTests {
                 #expect(status.volume == 42)
                 #expect(status.bitrate == 1024)
                 #expect(status.audioFormat == AudioFormat("44100:16:2"))
+                #expect(status.queueRevision?.version == 7)
+                #expect(status.queueRevision?.length == 3)
                 #expect(status.song?.title == "Idioteque")
                 #expect(status.song?.identifier == 9)
                 #expect(status.song?.position == 1)

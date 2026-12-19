@@ -13,13 +13,24 @@ import Observation
     /// The songs in the queue.
     private(set) var songs: [Song] = []
 
-    /// Sets/refreshes the queue contents.
-    ///
-    /// - Parameter connection: The connection to load over.
-    /// - Throws: An error if the queue could not be loaded.
-    func set(on connection: ConnectionManager<some ConnectionMode>)
-        async throws
-    {
-        songs = try await connection.getSongs(from: .queue)
+    @ObservationIgnored private var version: UInt32?
+    @ObservationIgnored var pendingRevision: QueueRevision?
+
+    /// Versions are meaningful only within one uninterrupted idle session.
+    func invalidate() {
+        version = nil
+        pendingRevision = nil
+    }
+
+    func set(on connection: ConnectionManager<some ConnectionMode>) async throws {
+        let revision = pendingRevision
+        let updated = try await connection.getQueue(updating: songs, from: version,
+                                                    to: revision)
+        try Task.checkCancellation()
+        guard revision == pendingRevision else { return }
+
+        songs = updated
+        // The queue may have changed again between status and playlistinfo.
+        version = revision?.length == updated.count ? revision?.version : nil
     }
 }

@@ -27,13 +27,15 @@ public extension ConnectionManager {
     ///   - `volume`: The current volume level (0-100).
     ///   - `bitrate`: The current decoded stream bitrate in kilobits per second.
     ///   - `audioFormat`: The format of the audio being decoded.
+    ///   - `queueRevision`: The queue version and length, if both were sent.
     /// - Throws: An error if the response is malformed or if the underlying
     ///           command execution fails.
     func getStatusData() async throws -> (state: PlayerState?, isConsume: Bool?,
                                           isRandom: Bool?, isRepeat: Bool?,
                                           elapsed: Double?, song: Song?, volume:
                                           Int?, bitrate: Int?, audioFormat:
-                                          AudioFormat?)
+                                          AudioFormat?, queueRevision:
+                                          QueueRevision?)
     {
         let lines = try await run(["status", "currentsong"])
 
@@ -73,7 +75,7 @@ public extension ConnectionManager {
         }
 
         return (state, isConsume, isRandom, isRepeat, elapsed, song, volume,
-                bitrate, audioFormat)
+                bitrate, audioFormat, QueueRevision(fields: fields))
     }
 
     /// Retrieves statistics from the MPD server.

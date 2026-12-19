@@ -102,11 +102,13 @@ import WidgetKit
     /// status bar.
     ///
     /// - Parameter connection: The connection to load over.
+    /// - Returns: The queue revision from the same status response.
     /// - Throws: An error if fetching the status fails.
     func set(on connection: ConnectionManager<some ConnectionMode>)
-        async throws
+        async throws -> QueueRevision?
     {
         let data = try await connection.getStatusData()
+        try Task.checkCancellation()
 
         if state.update(to: data.state) {
             #if os(macOS)
@@ -179,6 +181,8 @@ import WidgetKit
         _ = volume.update(to: data.volume)
         _ = bitrate.update(to: data.bitrate)
         _ = audioFormat.update(to: data.audioFormat)
+
+        return data.queueRevision
     }
 
     /// Starts tracking elapsed time for the current song.
