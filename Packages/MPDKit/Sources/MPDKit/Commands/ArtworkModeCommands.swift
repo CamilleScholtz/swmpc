@@ -59,7 +59,7 @@ public extension ConnectionManager where Mode == ArtworkMode {
     /// - Returns: A `Data` object containing the complete binary artwork data.
     /// - Throws: An error if all configured methods fail to retrieve artwork.
     func getArtworkData(for file: String) async throws -> Data {
-        let commands = (ConnectionConfiguration.server?.artworkGetter.commands
+        let commands = (selection?.server.artworkGetter.commands
             ?? ["albumart"])
             .filter { $0 != "readpicture" || isVersionAtLeast("0.22") }
         var lastError: Error?

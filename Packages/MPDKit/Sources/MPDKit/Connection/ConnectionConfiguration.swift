@@ -7,32 +7,27 @@
 
 import Synchronization
 
-/// Holds the shared server configuration used by all connection managers.
-///
-/// This is separate from ConnectionManager because generic types cannot have
-/// static stored properties.
+/// Holds the server configuration used by new connection managers.
 public enum ConnectionConfiguration {
-    private static let storage = Mutex<Server?>(nil)
+    /// Connections created during the same selection share a tag cache. A
+    /// late response from an old connection can only fill its own cache.
+    final class Selection: Sendable {
+        let server: Server
+        let availableTags = Mutex<Set<String>?>(nil)
 
-    public static var server: Server? {
-        get { storage.withLock { $0 } }
-        set {
-            storage.withLock { $0 = newValue }
-            availableTags = nil
+        init(server: Server) {
+            self.server = server
         }
     }
 
-    private static let tagStorage = Mutex<Set<String>?>(nil)
+    private static let storage = Mutex<Selection?>(nil)
 
-    /// The tag types the selected server reports it supports, or `nil` until
-    /// a connection has asked it.
-    ///
-    /// Held here rather than on a connection because command-mode
-    /// connections last a single operation, and the answer is a property of
-    /// the server, see ``ConnectionManager/narrowing(_:to:)``. Selecting a
-    /// server clears it, since the next one may support a different set.
-    static var availableTags: Set<String>? {
-        get { tagStorage.withLock { $0 } }
-        set { tagStorage.withLock { $0 = newValue } }
+    static var selection: Selection? {
+        storage.withLock { $0 }
+    }
+
+    public static var server: Server? {
+        get { selection?.server }
+        set { storage.withLock { $0 = newValue.map(Selection.init) } }
     }
 }

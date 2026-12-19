@@ -78,7 +78,7 @@ extension ConnectionManager {
     /// - Returns: The supported tag identifiers, or an empty set if the
     ///            server would not say, which disables narrowing.
     private func availableTags() async -> Set<String> {
-        if let cached = ConnectionConfiguration.availableTags {
+        if let cached = selection?.availableTags.withLock({ $0 }) {
             return cached
         }
 
@@ -96,7 +96,7 @@ extension ConnectionManager {
             identifiers.insert(value.lowercased())
         }
 
-        ConnectionConfiguration.availableTags = identifiers
+        selection?.availableTags.withLock { $0 = identifiers }
 
         return identifiers
     }

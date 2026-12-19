@@ -45,12 +45,31 @@ private final nonisolated class ImageCache: @unchecked Sendable {
 actor ArtworkManager {
     static let shared = ArtworkManager()
 
+    /// Different servers can use the same path for unrelated tracks. Scope
+    /// both cached results and in-flight downloads to the selected library.
+    private nonisolated struct FileKey: Hashable {
+        let id: UUID
+        let host: String
+        let port: Int
+        let getter: ArtworkGetter
+        let file: String
+
+        init?(_ file: String) {
+            guard let server = ConnectionConfiguration.server else { return nil }
+            id = server.id
+            host = server.host
+            port = server.port
+            getter = server.artworkGetter
+            self.file = file
+        }
+    }
+
     /// Maps file paths to their artwork data hash for quick lookups.
     ///
     /// Guarded by a mutex rather than by actor isolation so that a view can
     /// resolve a file to its already-decoded image while building a row, see
     /// ``cachedImage(for:fitting:)``.
-    private nonisolated let fileToHash = Mutex<[String: Int]>([:])
+    private nonisolated let fileToHash = Mutex<[FileKey: Int]>([:])
 
     /// Caches compressed artwork data by hash, deduplicating identical
     /// artwork.
@@ -62,7 +81,7 @@ actor ArtworkManager {
     private nonisolated let imageCache = ImageCache(totalCostLimit: 64 * 1024 * 1024)
 
     /// Tracks in-flight fetch tasks to deduplicate concurrent requests.
-    private var tasks: [String: Task<(Data, Int), Error>] = [:]
+    private var tasks: [FileKey: Task<(Data, Int), Error>] = [:]
 
     /// Private initializer to enforce singleton pattern. Sets up the data
     /// cache with a 64MB memory limit.
@@ -84,7 +103,7 @@ actor ArtworkManager {
     nonisolated func cachedImage(for file: String, fitting pointSize: CGFloat)
         -> PlatformImage?
     {
-        guard let hash = fileToHash.withLock({ $0[file] }) else {
+        guard let key = FileKey(file), let hash = fileToHash.withLock({ $0[key] }) else {
             return nil
         }
 
@@ -163,25 +182,27 @@ actor ArtworkManager {
     func get(for file: String) async throws -> (Data, Int) {
         try Task.checkCancellation()
 
-        if let hash = fileToHash.withLock({ $0[file] }),
+        guard let key = FileKey(file) else { throw ConnectionManagerError.invalidHost }
+        if let hash = fileToHash.withLock({ $0[key] }),
            let data = dataCache.object(forKey: NSNumber(value: hash))
         {
             return (data as Data, hash)
         }
 
-        if let task = tasks[file] {
+        if let task = tasks[key] {
             return try await task.value
         }
 
         let task = Task {
-            defer { tasks[file] = nil }
+            defer { tasks[key] = nil }
 
             let data = try await ConnectionManager.artwork {
                 try await $0.getArtworkData(for: file)
             }
 
+            guard key == FileKey(file) else { throw CancellationError() }
             let hash = data.hashValue
-            fileToHash.withLock { $0[file] = hash }
+            fileToHash.withLock { $0[key] = hash }
 
             if dataCache.object(forKey: NSNumber(value: hash)) == nil {
                 dataCache.setObject(data as NSData, forKey: NSNumber(value:
@@ -190,7 +211,7 @@ actor ArtworkManager {
 
             return (data, hash)
         }
-        tasks[file] = task
+        tasks[key] = task
 
         return try await task.value
     }

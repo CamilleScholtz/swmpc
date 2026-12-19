@@ -22,6 +22,9 @@ import Network
 /// - Response parsing for various MPD data types
 /// - Thread-safe operation using Swift actors
 public actor ConnectionManager<Mode: ConnectionMode> {
+    /// Keep the endpoint, credentials and capabilities together across awaits.
+    let selection = ConnectionConfiguration.selection
+
     /// The underlying network connection to the MPD server.
     private var connection: NetworkConnection<TCP>?
 
@@ -103,7 +106,7 @@ public actor ConnectionManager<Mode: ConnectionMode> {
             )
         }
 
-        guard let server = ConnectionConfiguration.server else {
+        guard let server = selection?.server else {
             throw ConnectionManagerError.invalidHost
         }
 
@@ -253,7 +256,7 @@ public actor ConnectionManager<Mode: ConnectionMode> {
     ///
     /// - Throws: An error if the authentication command fails.
     private func ensureAuthentication() async throws {
-        guard let password = ConnectionConfiguration.server?.password,
+        guard let password = selection?.server.password,
               !password.isEmpty
         else {
             return

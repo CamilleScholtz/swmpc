@@ -1655,22 +1655,29 @@ struct MPDProtocolTests {
     @Suite("Connection configuration")
     struct ConnectionConfigurationTests {
         @Test
-        func `Selecting a server discards the previous one's tag list`() {
-            defer { ConnectionConfiguration.server = nil }
-
-            ConnectionConfiguration.availableTags = ["artist", "album"]
-            ConnectionConfiguration.server = Server(host: "nas.local")
-
-            #expect(ConnectionConfiguration.availableTags == nil)
+        func `An old connection keeps its credentials and cannot populate the new tag cache`() async throws {
+            try await MPDStub.withServer(replies: [
+                MPDStub.reply(), MPDStub.tagTypes(["artist"]), MPDStub.reply(),
+                MPDStub.reply(), MPDStub.tagTypes(), MPDStub.reply(),
+            ], password: "first") { stub in
+                let old = ConnectionManager<CommandMode>()
+                ConnectionConfiguration.server?.password = "second"
+                try await old.connect()
+                _ = try await old.getSongs(from: .queue)
+                await old.disconnect()
+                _ = try await ConnectionManager.command { try await $0.getSongs(from: .queue) }
+                #expect(stub.commands == [["password \"first\""], ["tagtypes"], ["playlistinfo"],
+                                          ["password \"second\""], ["tagtypes"], ["playlistinfo"]])
+            }
         }
 
         @Test
         func `Deselecting a server discards its tag list too`() {
             ConnectionConfiguration.server = Server(host: "nas.local")
-            ConnectionConfiguration.availableTags = ["artist"]
+            ConnectionConfiguration.selection?.availableTags.withLock { $0 = ["artist"] }
             ConnectionConfiguration.server = nil
 
-            #expect(ConnectionConfiguration.availableTags == nil)
+            #expect(ConnectionConfiguration.selection == nil)
         }
 
         @Test
