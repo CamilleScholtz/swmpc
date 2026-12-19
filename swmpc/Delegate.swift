@@ -481,13 +481,13 @@ struct Delegate: App {
                 }
                 .keyboardShortcut(.leftArrow, modifiers: [])
 
-                AsyncButton("Skip Forward 10 Seconds", systemSymbol: .goforward10) {
+                AsyncButton("Skip Forward 10 Seconds", systemSymbol: ._10ArrowTriangleheadClockwise) {
                     try await ConnectionManager.command { try await $0.seekRelative(seconds: 10) }
                 }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
                 .disabled(!canSeek)
 
-                AsyncButton("Skip Back 10 Seconds", systemSymbol: .gobackward10) {
+                AsyncButton("Skip Back 10 Seconds", systemSymbol: ._10ArrowTriangleheadClockwise) {
                     try await ConnectionManager.command { try await $0.seekRelative(seconds: -10) }
                 }
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
