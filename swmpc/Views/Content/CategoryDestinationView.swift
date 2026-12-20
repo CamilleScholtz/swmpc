@@ -486,7 +486,6 @@ struct CategoryPlaylistView: View {
             guard !Task.isCancelled else { return }
             slowPlaylist = playlist
         }
-        // Lets Siri resolve "this playlist" while it is on screen.
         .appEntityIdentifier(EntityIdentifier(for: PlaylistEntity.self, identifier: playlist.name))
         .toolbar {
             if songs?.isEmpty ?? true {

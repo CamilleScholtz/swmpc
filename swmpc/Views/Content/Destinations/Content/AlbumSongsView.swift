@@ -272,7 +272,6 @@ struct AlbumSongsView: View {
             }
         }
         .mediaRowStyle()
-        // Lets Siri resolve "this album" while it is on screen.
         .appEntityIdentifier(EntityIdentifier(for: AlbumEntity.self, identifier: album.id))
         .task {
             artwork = try? await album.artwork(fitting: Self.artworkSize)

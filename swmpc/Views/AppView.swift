@@ -283,8 +283,6 @@ private struct LibraryStack: View {
                             // The pane's edges meet the queue, so the artwork
                             // glow fades out within them rather than being cut.
                             .artworkGlowBounds()
-                            // When stacked, give the player the height it
-                            // needs and leave the rest to the queue.
                             .splitArrangementFixedLayoutSize(horizontal: false, vertical: true)
                         } secondary: {
                             NowPlayingQueueList(showsPlayer: false)

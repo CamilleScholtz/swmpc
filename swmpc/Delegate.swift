@@ -56,7 +56,6 @@ struct Delegate: App {
         }
         #if os(macOS)
         .commands {
-            // swmpc has one main window; remove File > New Window.
             CommandGroup(replacing: .newItem) {}
 
             CommandGroup(replacing: .appInfo) {

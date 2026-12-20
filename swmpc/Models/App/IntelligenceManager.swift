@@ -559,8 +559,6 @@ nonisolated enum IntelligenceManager {
                 throw error
             }
 
-            // Retry once with an album list scaled to what the model reported
-            // would fit, or half the list when it did not say.
             let scale = if let contextSize, let tokenCount, tokenCount > 0 {
                 Double(contextSize - reservedTokens) / Double(tokenCount)
             } else {
@@ -741,7 +739,6 @@ nonisolated enum IntelligenceManager {
         var text = ""
         for try await snapshot in session.streamResponse(to: userPrompt + plainTextFormat) {
             text = snapshot.content
-            // The last line may still be arriving.
             report(albums(in: text, complete: false))
         }
 

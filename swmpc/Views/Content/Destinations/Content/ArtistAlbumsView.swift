@@ -26,7 +26,6 @@ struct ArtistAlbumsView: View {
             ArtistHeaderView(artist: artist, albumCount: albums.count, info: info)
         }
         .mediaRowStyle()
-        // Lets Siri resolve "this artist" while it is on screen.
         .appEntityIdentifier(EntityIdentifier(for: ArtistEntity.self, identifier: artist.id))
         .task {
             albums = await (try? artist.getAlbums()) ?? []

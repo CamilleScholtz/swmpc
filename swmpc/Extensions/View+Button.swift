@@ -90,7 +90,6 @@ private struct PressedButtonStyleBody: View {
 
                             isVisuallyPressed = false
                         } catch is CancellationError {
-                            // NO-OP
                         } catch {
                             isVisuallyPressed = false
                         }
