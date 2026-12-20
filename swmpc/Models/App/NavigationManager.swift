@@ -226,7 +226,7 @@ enum CategoryDestination: Identifiable, Codable, Hashable {
         case .albums, .artists, .songs:
             .database
         case let .playlist(playlist):
-            playlist.name == "Favorites" ? .favorites : .playlist(playlist)
+            playlist.isFavorites ? .favorites : .playlist(playlist)
         #if os(iOS)
             case .playlists, .search:
                 .database

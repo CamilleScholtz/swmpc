@@ -15,8 +15,7 @@ import WidgetKit
 ///
 /// This class maintains the current player state and provides real-time elapsed
 /// time tracking when playback is active. It automatically synchronizes with
-/// the MPD server and updates platform-specific UI elements like the macOS
-/// status bar.
+/// the MPD server.
 @Observable final class StatusManager {
     /// The current player state (play, pause, stop).
     var state: PlayerState?
@@ -43,23 +42,30 @@ import WidgetKit
     /// The current volume level (0-100).
     private(set) var volume: Int?
 
-    #if os(macOS)
-        private(set) var volumeBeforeMute: Int?
+    /// The volume to restore when unmuting, set while muted by
+    /// ``toggleMute()``.
+    private(set) var volumeBeforeMute: Int?
 
-        func toggleMute() async throws {
-            guard let volume, (0...100).contains(volume) else { return }
-            if volume > 0 {
-                volumeBeforeMute = volume
-                try await ConnectionManager.command { try await $0.setVolume(0) }
-            } else if let volumeBeforeMute {
-                try await ConnectionManager.command { try await $0.setVolume(volumeBeforeMute) }
-            }
+    /// Mutes the output, or restores the volume it had before it was muted.
+    func toggleMute() async throws {
+        guard let volume, (0...100).contains(volume) else { return }
+        if volume > 0 {
+            volumeBeforeMute = volume
+            try await ConnectionManager.command { try await $0.setVolume(0) }
+        } else if let volumeBeforeMute {
+            try await ConnectionManager.command { try await $0.setVolume(volumeBeforeMute) }
         }
+    }
 
-        func resetMute() {
-            volumeBeforeMute = nil
-        }
-    #endif
+    func resetMute() {
+        volumeBeforeMute = nil
+    }
+
+    /// Turns consume mode on or off, whichever it is not.
+    func toggleConsume() async throws {
+        let value = !(isConsume ?? false)
+        try await ConnectionManager.command { try await $0.consume(value) }
+    }
 
     /// The current decoded stream bitrate in kilobits per second.
     private(set) var bitrate: Int?
@@ -124,8 +130,7 @@ import WidgetKit
     ///
     /// This method fetches the current status from MPD and updates all relevant
     /// properties including playback state, options, elapsed time, and current
-    /// song.  It also updates platform-specific UI elements like the macOS
-    /// status bar.
+    /// song.
     ///
     /// - Parameter connection: The connection to load over.
     /// - Returns: The queue revision from the same status response.
@@ -137,19 +142,6 @@ import WidgetKit
         try Task.checkCancellation()
 
         if state.update(to: data.state) {
-            #if os(macOS)
-                let image = switch data.state {
-                case .play:
-                    "play"
-                case .pause:
-                    "pause"
-                default:
-                    "stop"
-                }
-
-                AppDelegate.shared?.setPopoverAnchorImage(changed: image)
-            #endif
-
             if trackElapsed {
                 state == .play
                     ? startTrackingElapsedTask()
@@ -159,27 +151,13 @@ import WidgetKit
             updateNowPlayingPlaybackState()
         }
 
-        if isConsume.update(to: data.isConsume ?? false) {
-            #if os(macOS)
-                AppDelegate.shared?.setPopoverAnchorImage(changed:
-                    data.isConsume ?? false ? "consume" : "preserve")
-            #endif
-        }
+        _ = isConsume.update(to: data.isConsume ?? false)
 
         let randomChanged = isRandom.update(to: data.isRandom ?? false)
-        if randomChanged {
-            #if os(macOS)
-                AppDelegate.shared?.setPopoverAnchorImage(changed:
-                    data.isRandom ?? false ? "random" : "sequential")
-            #endif
-        }
 
         let repeatChanged = repeatMode != data.repeatMode
         if repeatChanged {
             repeatMode = data.repeatMode
-            #if os(macOS)
-                AppDelegate.shared?.setPopoverAnchorImage(changed: "repeatMode")
-            #endif
         }
 
         if randomChanged || repeatChanged {
@@ -197,9 +175,6 @@ import WidgetKit
         if song != data.song || song?.identifier != data.song?.identifier || needsNowPlayingRefresh {
             song = data.song
             needsNowPlayingRefresh = false
-            #if os(macOS)
-                AppDelegate.shared?.setStatusItemTitle()
-            #endif
 
             WidgetCenter.shared.reloadAllTimelines()
 
@@ -207,9 +182,7 @@ import WidgetKit
         }
 
         if volume.update(to: data.volume), data.volume != 0 {
-            #if os(macOS)
-                resetMute()
-            #endif
+            resetMute()
         }
         _ = bitrate.update(to: data.bitrate)
         _ = audioFormat.update(to: data.audioFormat)

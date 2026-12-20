@@ -8,10 +8,8 @@
 import AppIntents
 import ButtonKit
 import MPDKit
+import SFSafeSymbols
 import SwiftUI
-#if os(macOS)
-    import SFSafeSymbols
-#endif
 
 @main
 struct Delegate: App {
@@ -20,10 +18,13 @@ struct Delegate: App {
         @Environment(\.openWindow) private var openWindow
     #endif
 
-    #if os(iOS)
-        static let serverManager = ServerManager()
-        static let mpd = MPD()
-    #endif
+    static let serverManager = ServerManager()
+
+    /// Created after `serverManager`, which loads the server MPD connects to.
+    static let mpd: MPD = {
+        _ = serverManager
+        return MPD()
+    }()
 
     /// Navigation state for the app's only window. swmpc keeps a single
     /// main window, so this state can live at the app level.
@@ -40,13 +41,8 @@ struct Delegate: App {
         WindowGroup {
             AppView()
                 .environment(navigator)
-            #if os(iOS)
                 .environment(Delegate.serverManager)
                 .environment(Delegate.mpd)
-            #elseif os(macOS)
-                .environment(appDelegate.serverManager)
-                .environment(appDelegate.mpd)
-            #endif
                 .onOpenURL { url in
                     handleURL(url)
                 }
@@ -54,18 +50,20 @@ struct Delegate: App {
                 // opening another one.
                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         }
-        #if os(macOS)
         .commands {
-            CommandGroup(replacing: .newItem) {}
+            #if os(macOS)
+                CommandGroup(replacing: .newItem) {}
 
-            CommandGroup(replacing: .appInfo) {
-                Button("About swmpc") {
-                    openWindow(id: "about")
+                CommandGroup(replacing: .appInfo) {
+                    Button("About swmpc") {
+                        openWindow(id: "about")
+                    }
                 }
-            }
-            PlaybackCommands(mpd: appDelegate.mpd, navigator: navigator)
+            #endif
 
-            if let playlists = appDelegate.mpd.playlists.playlists {
+            PlaybackCommands(mpd: Delegate.mpd, navigator: navigator)
+
+            if let playlists = Delegate.mpd.playlists.playlists {
                 CommandMenu("Playlists") {
                     Menu("Load Playlist", systemImage: SFSymbol.musicNoteList.rawValue) {
                         ForEach(playlists) { playlist in
@@ -79,18 +77,17 @@ struct Delegate: App {
                 }
             }
         }
-        #endif
 
         #if os(macOS)
             Settings {
                 SettingsView()
-                    .environment(appDelegate.serverManager)
-                    .environment(appDelegate.mpd)
+                    .environment(Delegate.serverManager)
+                    .environment(Delegate.mpd)
             }
 
             Window("About swmpc", id: "about") {
                 AboutView()
-                    .environment(appDelegate.mpd)
+                    .environment(Delegate.mpd)
                     .toolbar(removing: .title)
                     .toolbarBackground(.hidden, for: .windowToolbar)
                     .windowMinimizeBehavior(.disabled)
@@ -110,11 +107,7 @@ struct Delegate: App {
                 navigator.showNowPlaying = true
         #endif
         case "toggle":
-            #if os(iOS)
-                let mpd = Delegate.mpd
-            #elseif os(macOS)
-                let mpd = appDelegate.mpd
-            #endif
+            let mpd = Delegate.mpd
             Task {
                 try? await ConnectionManager.command {
                     try await $0.pause(mpd.status.isPlaying)
@@ -130,8 +123,9 @@ struct Delegate: App {
     final class AppDelegate: NSObject, NSApplicationDelegate {
         private(set) static var shared: AppDelegate?
 
-        let serverManager = ServerManager()
-        let mpd = MPD()
+        private var mpd: MPD {
+            Delegate.mpd
+        }
 
         private lazy var popoverAnchor = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         private lazy var statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -162,6 +156,8 @@ struct Delegate: App {
                 configureStatusItem()
                 configurePopover()
             }
+
+            observeStatus()
 
             NotificationCenter.default.addObserver(
                 self,
@@ -255,7 +251,7 @@ struct Delegate: App {
                 statusButton.action = #selector(handleButtonAction)
             }
 
-            setPopoverAnchorImage()
+            resetPopoverAnchorImage()
         }
 
         private func configurePopover() {
@@ -269,46 +265,85 @@ struct Delegate: App {
             popover.contentViewController = viewController
         }
 
-        func setPopoverAnchorImage(changed: String? = nil) {
+        /// Updates the status bar for changes in `mpd.status`: flashes the
+        /// icon when the playback state or a playback mode changes, and keeps
+        /// the song title current.
+        private func observeStatus() {
+            let status = mpd.status
+
+            observe { status.state } onChange: { [weak self] state in
+                switch state {
+                case .play:
+                    self?.flashPopoverAnchorImage(.playFill, description: "play")
+                case .pause:
+                    self?.flashPopoverAnchorImage(.pauseFill, description: "pause")
+                default:
+                    self?.flashPopoverAnchorImage(.stopFill, description: "stop")
+                }
+            }
+
+            observe { status.isConsume } onChange: { [weak self] isConsume in
+                self?.flashPopoverAnchorImage(.flame, description: isConsume ?? false ? "consume" : "preserve")
+            }
+
+            observe { status.isRandom } onChange: { [weak self] isRandom in
+                self?.flashPopoverAnchorImage(isRandom ?? false ? .shuffle : .arrowUpArrowDown,
+                                              description: isRandom ?? false ? "random" : "sequential")
+            }
+
+            observe { status.repeatMode } onChange: { [weak self] mode in
+                self?.flashPopoverAnchorImage(mode.symbol, description: String(localized: mode.title))
+            }
+
+            observe { status.song?.description } onChange: { [weak self] _ in
+                self?.setStatusItemTitle()
+            }
+        }
+
+        /// Calls `onChange` whenever the value `value` reads changes, but not
+        /// for its current value.
+        private func observe<Value: Equatable & Sendable>(
+            _ value: @escaping @MainActor @Sendable () -> Value,
+            onChange: @escaping @MainActor (Value) -> Void,
+        ) {
+            Task {
+                var previous = value()
+
+                for await current in Observations(value) where current != previous {
+                    previous = current
+                    onChange(current)
+                }
+            }
+        }
+
+        /// Shows `symbol` in place of the status bar icon for a moment.
+        private func flashPopoverAnchorImage(_ symbol: SFSymbol, description: String) {
             guard showStatusBar, !popover.isShown, let button = popoverAnchor.button else {
                 return
             }
 
-            switch changed {
-            case "play":
-                button.image = NSImage(systemSymbol: .playFill, accessibilityDescription: "play")
-            case "pause":
-                button.image = NSImage(systemSymbol: .pauseFill, accessibilityDescription: "pause")
-            case "stop":
-                button.image = NSImage(systemSymbol: .stopFill, accessibilityDescription: "stop")
-            case "consume":
-                button.image = NSImage(systemSymbol: .flame, accessibilityDescription: "consume")
-            case "preserve":
-                button.image = NSImage(systemSymbol: .flame, accessibilityDescription: "preserve")
-            case "random":
-                button.image = NSImage(systemSymbol: .shuffle, accessibilityDescription: "random")
-            case "sequential":
-                button.image = NSImage(systemSymbol: .arrowUpArrowDown, accessibilityDescription: "sequential")
-            case "repeatMode":
-                let mode = mpd.status.repeatMode
-                button.image = NSImage(systemSymbol: mode.symbol, accessibilityDescription: String(localized: mode.title))
-            default:
-                button.image = NSImage(systemSymbol: .musicNote, accessibilityDescription: "swmpc")
-                return
-            }
+            button.image = NSImage(systemSymbol: symbol, accessibilityDescription: description)
 
             changeImageTask?.cancel()
             changeImageTask = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(800))
-                guard !Task.isCancelled, let self, let button = popoverAnchor.button else {
+                guard !Task.isCancelled else {
                     return
                 }
 
-                button.image = NSImage(systemSymbol: .musicNote, accessibilityDescription: "swmpc")
+                self?.resetPopoverAnchorImage()
             }
         }
 
-        func setStatusItemTitle() {
+        private func resetPopoverAnchorImage() {
+            guard showStatusBar, !popover.isShown, let button = popoverAnchor.button else {
+                return
+            }
+
+            button.image = NSImage(systemSymbol: .musicNote, accessibilityDescription: "swmpc")
+        }
+
+        private func setStatusItemTitle() {
             guard showStatusBar, let button = statusItem.button else {
                 return
             }
@@ -405,22 +440,12 @@ struct Delegate: App {
                     }
                 }
             case .addToFavorites:
+                guard let song = mpd.status.song else {
+                    return
+                }
+
                 Task(priority: .userInitiated) {
-                    guard let song = mpd.status.song else {
-                        return
-                    }
-
-                    let isFavorited = mpd.playlists.favorites.contains { $0.file == song.file }
-
-                    if isFavorited {
-                        try? await ConnectionManager.command {
-                            try await $0.remove(songs: [song], from: .favorites)
-                        }
-                    } else {
-                        try? await ConnectionManager.command {
-                            try await $0.add(songs: [song], to: .favorites)
-                        }
-                    }
+                    try? await mpd.playlists.toggleFavorite(song)
                 }
             }
         }
@@ -441,120 +466,114 @@ struct Delegate: App {
     }
 #endif
 
-#if os(macOS)
-    extension FocusedValues {
-        @Entry var queueMedia: (any Mediable)?
+extension FocusedValues {
+    @Entry var queueMedia: (any Mediable)?
+}
+
+private struct PlaybackCommands: Commands {
+    let mpd: MPD
+    let navigator: NavigationManager
+    @FocusedValue(\.queueMedia) private var focusedMedia
+
+    private var canSeek: Bool {
+        (mpd.status.song?.duration ?? 0) > 0 && mpd.status.state != .stop
     }
 
-    private struct PlaybackCommands: Commands {
-        let mpd: MPD
-        let navigator: NavigationManager
-        @FocusedValue(\.queueMedia) private var focusedMedia
-
-        private var canSeek: Bool {
-            (mpd.status.song?.duration ?? 0) > 0 && mpd.status.state != .stop
-        }
-
-        var body: some Commands {
-            CommandMenu("Controls") {
-                AsyncButton(mpd.status.isPlaying ? "Pause" : "Play", systemSymbol: mpd.status.isPlaying == true ? .pauseFill : .playFill) {
-                    try await ConnectionManager.command {
-                        try await $0.pause(mpd.status.isPlaying)
-                    }
+    var body: some Commands {
+        CommandMenu("Controls") {
+            AsyncButton(mpd.status.isPlaying ? "Pause" : "Play", systemSymbol: mpd.status.isPlaying == true ? .pauseFill : .playFill) {
+                try await ConnectionManager.command {
+                    try await $0.pause(mpd.status.isPlaying)
                 }
-                .keyboardShortcut(.space, modifiers: [])
+            }
+            .keyboardShortcut(.space, modifiers: [])
 
-                AsyncButton("Stop", systemSymbol: .stopFill) {
-                    try await ConnectionManager.command { try await $0.stop() }
+            AsyncButton("Stop", systemSymbol: .stopFill) {
+                try await ConnectionManager.command { try await $0.stop() }
+            }
+            .keyboardShortcut(".")
+
+            AsyncButton("Next Song", systemSymbol: .forwardFill) {
+                try await ConnectionManager.command {
+                    try await $0.next()
                 }
-                .keyboardShortcut(".")
+            }
+            .keyboardShortcut(.rightArrow, modifiers: [])
 
-                AsyncButton("Next Song", systemSymbol: .forwardFill) {
-                    try await ConnectionManager.command {
-                        try await $0.next()
-                    }
+            AsyncButton("Previous Song", systemSymbol: .backwardFill) {
+                try await ConnectionManager.command {
+                    try await $0.previous()
                 }
-                .keyboardShortcut(.rightArrow, modifiers: [])
+            }
+            .keyboardShortcut(.leftArrow, modifiers: [])
 
-                AsyncButton("Previous Song", systemSymbol: .backwardFill) {
-                    try await ConnectionManager.command {
-                        try await $0.previous()
-                    }
+            AsyncButton("Skip Forward 10 Seconds", systemSymbol: ._10ArrowTriangleheadClockwise) {
+                try await ConnectionManager.command { try await $0.seekRelative(seconds: 10) }
+            }
+            .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
+            .disabled(!canSeek)
+
+            AsyncButton("Skip Back 10 Seconds", systemSymbol: ._10ArrowTriangleheadClockwise) {
+                try await ConnectionManager.command { try await $0.seekRelative(seconds: -10) }
+            }
+            .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
+            .disabled(!canSeek)
+
+            Divider()
+
+            VolumeCommands(status: mpd.status)
+
+            Divider()
+
+            AsyncButton("Add Current Song to Favorites", systemSymbol: .heartFill) {
+                guard let song = mpd.status.song else {
+                    return
                 }
-                .keyboardShortcut(.leftArrow, modifiers: [])
 
-                AsyncButton("Skip Forward 10 Seconds", systemSymbol: ._10ArrowTriangleheadClockwise) {
-                    try await ConnectionManager.command { try await $0.seekRelative(seconds: 10) }
-                }
-                .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
-                .disabled(!canSeek)
+                try await mpd.playlists.toggleFavorite(song)
+            }
+            .keyboardShortcut("l", modifiers: [.command, .option])
 
-                AsyncButton("Skip Back 10 Seconds", systemSymbol: ._10ArrowTriangleheadClockwise) {
-                    try await ConnectionManager.command { try await $0.seekRelative(seconds: -10) }
-                }
-                .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
-                .disabled(!canSeek)
-
-                Divider()
-
-                VolumeCommands(status: mpd.status)
-
-                Divider()
-
-                AsyncButton("Add Current Song to Favorites", systemSymbol: .heartFill) {
-                    guard let song = mpd.status.song else {
-                        return
-                    }
-
-                    let isFavorited = mpd.playlists.favorites.contains { $0.file == song.file }
-
-                    if isFavorited {
-                        try await ConnectionManager.command {
-                            try await $0.remove(songs: [song], from: .favorites)
-                        }
-                    } else {
-                        try await ConnectionManager.command {
-                            try await $0.add(songs: [song], to: .favorites)
-                        }
-                    }
-                }
-                .keyboardShortcut("l", modifiers: [.command, .option])
-
-                Button("Search Library", systemSymbol: .magnifyingglass) {
+            Button("Search Library", systemSymbol: .magnifyingglass) {
+                #if os(iOS)
+                    navigator.category = .search
+                #elseif os(macOS)
                     NotificationCenter.default.post(name: .startSearchingNotication, object: nil)
+                #endif
+            }
+            .keyboardShortcut("f", modifiers: [.command])
+
+            Divider()
+
+            AsyncButton("Toggle Repeat", systemSymbol: .repeat) {
+                try await ConnectionManager.command {
+                    try await $0.setRepeatMode(mpd.status.repeatMode.next)
                 }
-                .keyboardShortcut("f", modifiers: [.command])
+            }
+            .keyboardShortcut("r", modifiers: [.command])
 
-                Divider()
+            Menu("Repeat") {
+                RepeatModePicker(mode: mpd.status.repeatMode)
+            }
 
-                AsyncButton("Toggle Repeat", systemSymbol: .repeat) {
-                    try await ConnectionManager.command {
-                        try await $0.setRepeatMode(mpd.status.repeatMode.next)
-                    }
+            AsyncButton("Toggle Shuffle", systemSymbol: .shuffle) {
+                try await ConnectionManager.command {
+                    try await $0.random(!(mpd.status.isRandom ?? false))
                 }
-                .keyboardShortcut("r", modifiers: [.command])
+            }
+            .keyboardShortcut("r", modifiers: [.command, .shift])
 
-                Menu("Repeat") {
-                    RepeatModePicker(mode: mpd.status.repeatMode)
-                }
+            Divider()
 
-                AsyncButton("Toggle Shuffle", systemSymbol: .shuffle) {
-                    try await ConnectionManager.command {
-                        try await $0.random(!(mpd.status.isRandom ?? false))
-                    }
-                }
-                .keyboardShortcut("r", modifiers: [.command, .shift])
+            AsyncButton("Toggle Consume", systemSymbol: .flame) {
+                try await mpd.status.toggleConsume()
+            }
 
-                Divider()
+            Divider()
 
-                AsyncButton("Toggle Consume", systemSymbol: .flame) {
-                    try await ConnectionManager.command {
-                        try await $0.consume(!(mpd.status.isConsume ?? false))
-                    }
-                }
-
-                Divider()
-
+            #if os(macOS)
+                // Library rows only report the focused media on macOS, where
+                // they are focusable.
                 QueueInsertionButtons(media: focusedMedia, shortcuts: true)
 
                 Button(navigator.showQueuePanel ? "Hide Queue" : "Show Queue", systemSymbol: .musicNoteList) {
@@ -568,53 +587,47 @@ struct Delegate: App {
                 }
                 .keyboardShortcut("l")
                 .disabled(mpd.status.song == nil)
+            #endif
 
-                AsyncButton("Clear Queue", systemSymbol: .trash) {
-                    if NSEvent.modifierFlags.contains(.shift) {
-                        try await ConnectionManager.command {
-                            try await $0.clearQueue()
-                        }
-                    } else {
-                        navigator.showClearQueueAlert = true
-                    }
-                }
-                .keyboardShortcut(.delete, modifiers: [.command, .option])
-                .disabled(mpd.queue.songs.isEmpty)
-
-                Divider()
-
-                AsyncButton("Reload Library", systemSymbol: .arrowClockwise) {
-                    try await ConnectionManager.command {
-                        try await $0.update()
-                    }
-                }
-                .keyboardShortcut("r", modifiers: [.command, .option])
+            AsyncButton("Clear Queue", systemSymbol: .trash) {
+                try await navigator.clearQueue()
             }
+            .keyboardShortcut(.delete, modifiers: [.command, .option])
+            .disabled(mpd.queue.songs.isEmpty)
+
+            Divider()
+
+            AsyncButton("Reload Library", systemSymbol: .arrowClockwise) {
+                try await ConnectionManager.command {
+                    try await $0.update()
+                }
+            }
+            .keyboardShortcut("r", modifiers: [.command, .option])
         }
     }
+}
 
-    private struct VolumeCommands: View {
-        let status: StatusManager
+private struct VolumeCommands: View {
+    let status: StatusManager
 
-        var body: some View {
-            let volume = status.volume ?? -1
-            AsyncButton("Increase Volume", systemSymbol: .speakerPlusFill) {
-                try await ConnectionManager.command { try await $0.setVolume(min(100, volume + 5)) }
-            }
-            .keyboardShortcut(.upArrow)
-            .disabled(!(0..<100).contains(volume))
-
-            AsyncButton("Decrease Volume", systemSymbol: .speakerMinusFill) {
-                try await ConnectionManager.command { try await $0.setVolume(max(0, volume - 5)) }
-            }
-            .keyboardShortcut(.downArrow)
-            .disabled(!(1...100).contains(volume))
-
-            AsyncButton(volume == 0 ? "Unmute" : "Mute", systemSymbol: .speakerSlashFill) {
-                try await status.toggleMute()
-            }
-            .keyboardShortcut(.downArrow, modifiers: [.command, .option])
-            .disabled(volume < 0 || (volume == 0 && status.volumeBeforeMute == nil))
+    var body: some View {
+        let volume = status.volume ?? -1
+        AsyncButton("Increase Volume", systemSymbol: .speakerPlusFill) {
+            try await ConnectionManager.command { try await $0.setVolume(min(100, volume + 5)) }
         }
+        .keyboardShortcut(.upArrow)
+        .disabled(!(0..<100).contains(volume))
+
+        AsyncButton("Decrease Volume", systemSymbol: .speakerMinusFill) {
+            try await ConnectionManager.command { try await $0.setVolume(max(0, volume - 5)) }
+        }
+        .keyboardShortcut(.downArrow)
+        .disabled(!(1...100).contains(volume))
+
+        AsyncButton(volume == 0 ? "Unmute" : "Mute", systemSymbol: .speakerSlashFill) {
+            try await status.toggleMute()
+        }
+        .keyboardShortcut(.downArrow, modifiers: [.command, .option])
+        .disabled(volume < 0 || (volume == 0 && status.volumeBeforeMute == nil))
     }
-#endif
+}

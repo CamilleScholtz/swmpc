@@ -5,7 +5,6 @@
 //  Created by Camille Scholtz on 08/11/2024.
 //
 
-import ButtonKit
 import MPDKit
 import SwiftUI
 import WidgetKit
@@ -54,9 +53,6 @@ struct AppView: View {
                 }
                 .tabViewStyle(.sidebarAdaptable)
                 .tabViewSearchActivation(.searchTabSelection)
-                .background {
-                    SearchShortcut()
-                }
                 .tabViewBottomAccessory {
                     if !connected || mpd.state.isLoadingPlayback {
                         if !connected && !failed {
@@ -81,17 +77,7 @@ struct AppView: View {
                         .sheet(item: $navigator.intelligenceTarget) { target in
                             IntelligenceView(target: target)
                         }
-                        .confirmationDialog("Clear Queue", isPresented: $navigator.showClearQueueAlert, titleVisibility: .visible) {
-                            AsyncButton("Clear", role: .destructive) {
-                                try await ConnectionManager.command {
-                                    try await $0.clearQueue()
-                                }
-                            }
-
-                            Button("Cancel", role: .cancel) {}
-                        } message: {
-                            Text("Are you sure you want to clear the queue?")
-                        }
+                        .clearQueueConfirmation()
                 }
                 .onChange(of: connected) {
                     if !connected { navigator.showNowPlaying = false }
@@ -165,19 +151,7 @@ struct AppView: View {
         .onDisappear {
             mpd.status.stopTrackingElapsed()
         }
-        #if os(macOS)
-        .confirmationDialog("Clear Queue", isPresented: $navigator.showClearQueueAlert, titleVisibility: .visible) {
-            AsyncButton("Clear", role: .destructive) {
-                try await ConnectionManager.command {
-                    try await $0.clearQueue()
-                }
-            }
-
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Are you sure you want to clear the queue?")
-        }
-        #endif
+        .clearQueueConfirmation()
         .sheet(item: $navigator.intelligenceTarget) { target in
             IntelligenceView(target: target)
         }
@@ -253,14 +227,8 @@ private struct LibraryStack: View {
     /// stacked depending on orientation, and keeps each on its own side of the
     /// fold when the device is partially open.
     private struct NowPlayingView: View {
-        @Environment(MPD.self) private var mpd
-        @Environment(NavigationManager.self) private var navigator
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dismiss) private var dismiss
-
-        private var isConsume: Bool {
-            mpd.status.isConsume ?? false
-        }
 
         var body: some View {
             NavigationStack {
@@ -307,25 +275,7 @@ private struct LibraryStack: View {
                         }
 
                         ToolbarItemGroup {
-                            AsyncButton(isConsume ? "Disable Consume" : "Enable Consume", systemSymbol: isConsume ? .flameFill : .flame) {
-                                try await ConnectionManager.command {
-                                    try await $0.consume(!isConsume)
-                                }
-                            }
-                            .contentTransition(.symbolEffect(.replace.magic(fallback: .offUp)))
-
-                            if mpd.queue.songs.isEmpty {
-                                if IntelligenceManager.isOffered {
-                                    Button("Fill Queue with AI", systemSymbol: IntelligenceManager.symbol) {
-                                        navigator.intelligenceTarget = .queue
-                                    }
-                                    .disabled(!IntelligenceManager.isEnabled)
-                                }
-                            } else {
-                                Button("Clear Queue", systemSymbol: .trash) {
-                                    navigator.showClearQueueAlert = true
-                                }
-                            }
+                            QueueActions()
                         }
                     }
                 }
@@ -335,8 +285,6 @@ private struct LibraryStack: View {
     }
 
     private struct NowPlayingQueueList: View {
-        @Environment(MPD.self) private var mpd
-
         let showsPlayer: Bool
 
         var body: some View {
@@ -358,28 +306,8 @@ private struct LibraryStack: View {
 
                 QueueView(isInOwnPane: !showsPlayer)
             }
-            .reorderContainer(for: Song.self, itemID: \.entryID) { difference in
-                Task {
-                    await difference.perform(on: mpd.queue.songs, in: .queue)
-                }
-            }
+            .queueReorderContainer()
             .mediaListStyle()
-        }
-    }
-
-    /// An invisible button that maps command-F to the search tab, so that a
-    /// hardware keyboard can start a search the way the menu bar command does
-    /// on macOS.
-    private struct SearchShortcut: View {
-        @Environment(NavigationManager.self) private var navigator
-
-        var body: some View {
-            Button("Search") {
-                navigator.category = .search
-            }
-            .keyboardShortcut("f", modifiers: .command)
-            .opacity(0)
-            .accessibilityHidden(true)
         }
     }
 

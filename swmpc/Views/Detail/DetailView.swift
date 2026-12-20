@@ -122,36 +122,8 @@ struct DetailView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
 
-                ToolbarItem {
-                    AsyncButton(mpd.status.isConsume ?? false ? "Disable Consume" : "Enable Consume", systemSymbol: mpd.status.isConsume ?? false ? SFSymbol.flameFill : SFSymbol.flame) {
-                        try await ConnectionManager.command {
-                            try await $0.consume(!(mpd.status.isConsume ?? false))
-                        }
-                    }
-                    .contentTransition(.symbolEffect(.replace.magic(fallback: .offUp)))
-                    .animation(.snappy(duration: 0.25), value: mpd.status.isConsume)
-                }
-
-                if !mpd.queue.songs.isEmpty {
-                    ToolbarItem {
-                        AsyncButton("Clear Queue", systemSymbol: .trash, role: .destructive) {
-                            if NSEvent.modifierFlags.contains(.shift) {
-                                try await ConnectionManager.command {
-                                    try await $0.clearQueue()
-                                }
-                            } else {
-                                navigator.showClearQueueAlert = true
-                            }
-                        }
-                    }
-
-                } else if IntelligenceManager.isOffered {
-                    ToolbarItem {
-                        Button("Fill Queue with AI", systemSymbol: IntelligenceManager.symbol) {
-                            navigator.intelligenceTarget = .queue
-                        }
-                        .disabled(!IntelligenceManager.isEnabled)
-                    }
+                ToolbarItemGroup {
+                    QueueActions()
                 }
 
                 ToolbarSpacer(.fixed)

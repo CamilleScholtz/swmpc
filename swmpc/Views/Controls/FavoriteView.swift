@@ -24,15 +24,7 @@ struct FavoriteView: View {
             isFavorited.toggle()
             feedback.play(isFavorited ? .success : .selection(.off))
 
-            if isFavorited {
-                try await ConnectionManager.command {
-                    try await $0.add(songs: [song], to: .favorites)
-                }
-            } else {
-                try await ConnectionManager.command {
-                    try await $0.remove(songs: [song], from: .favorites)
-                }
-            }
+            try await mpd.playlists.setFavorite(isFavorited, for: song)
         } label: {
             Image(systemSymbol: .heartFill)
                 .foregroundStyle(isFavorited ? AnyShapeStyle(.red) : AnyShapeStyle(.tertiary.opacity(0.65)))
@@ -55,14 +47,14 @@ struct FavoriteView: View {
                 return
             }
 
-            isFavorited = mpd.playlists.favorites.contains { $0.file == song.file }
+            isFavorited = mpd.playlists.isFavorite(song)
         }
-        .onChange(of: mpd.playlists.favorites) { _, value in
+        .onChange(of: mpd.playlists.favorites) {
             guard let song = mpd.status.song else {
                 return
             }
 
-            isFavorited = value.contains { $0.file == song.file }
+            isFavorited = mpd.playlists.isFavorite(song)
         }
     }
 }

@@ -10,10 +10,6 @@ import MPDKit
 import SFSafeSymbols
 import SwiftUI
 
-#if os(iOS)
-    import SFSafeSymbols
-#endif
-
 struct QueueView: View {
     @Environment(MPD.self) private var mpd
 
@@ -37,7 +33,8 @@ struct QueueView: View {
                     EmptyQueueView()
                         .mediaRowStyle()
                 } else {
-                    MediaList()
+                    // The `List` hosting these rows is in `AppView`.
+                    QueueRows()
                 }
             }
         #elseif os(macOS)
@@ -45,7 +42,7 @@ struct QueueView: View {
                 if mpd.queue.songs.isEmpty {
                     EmptyQueueView()
                 } else {
-                    MediaList()
+                    QueueList()
                 }
             }
             .background(.background)
@@ -55,16 +52,7 @@ struct QueueView: View {
 
 #if os(iOS)
     private struct QueueHeaderView: View {
-        @Environment(MPD.self) private var mpd
-        @Environment(NavigationManager.self) private var navigator
-
         let showsActions: Bool
-
-        @State private var feedback = ActionFeedback()
-
-        private var isConsume: Bool {
-            mpd.status.isConsume ?? false
-        }
 
         var body: some View {
             HStack(alignment: .center) {
@@ -74,93 +62,32 @@ struct QueueView: View {
                 Spacer()
 
                 if showsActions {
-                    actions
+                    GlassEffectContainer {
+                        HStack(spacing: Layout.Spacing.medium) {
+                            QueueActions()
+                        }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glass)
                 }
             }
-        }
-
-        private var actions: some View {
-            GlassEffectContainer {
-                HStack(spacing: Layout.Spacing.medium) {
-                    AsyncButton {
-                        let value = !isConsume
-                        feedback.play(.selection(value ? .on : .off))
-
-                        try await ConnectionManager.command {
-                            try await $0.consume(value)
-                        }
-                    } label: {
-                        Image(systemSymbol: isConsume ? .flameFill : .flame)
-                            .contentTransition(.symbolEffect(.replace.magic(fallback: .offUp)))
-                            .animation(.snappy(duration: 0.25), value: mpd.status.isConsume)
-                    }
-                    .accessibilityLabel(Text("Consume"))
-                    .accessibilityValue(isConsume ? Text("On") : Text("Off"))
-                    .accessibilityAddTraits(isConsume ? .isSelected : [])
-
-                    if !mpd.queue.songs.isEmpty {
-                        Button {
-                            navigator.showClearQueueAlert = true
-                        } label: {
-                            Image(systemSymbol: .trash)
-                        }
-                        .accessibilityLabel(Text("Clear Queue"))
-                    } else if IntelligenceManager.isOffered {
-                        Button {
-                            navigator.intelligenceTarget = .queue
-                        } label: {
-                            Image(systemSymbol: IntelligenceManager.symbol)
-                        }
-                        .disabled(!IntelligenceManager.isEnabled)
-                        .accessibilityLabel(Text("Fill Queue with AI"))
-                    }
-                }
-            }
-            .buttonStyle(.glass)
-            .actionFeedback(feedback)
         }
     }
 #endif
 
-private struct MediaList: View {
-    @Environment(MPD.self) private var mpd
-
-    #if os(macOS)
+#if os(macOS)
+    private struct QueueList: View {
+        @Environment(MPD.self) private var mpd
         @Environment(NavigationManager.self) private var navigator
+
         @FocusState private var isFocused: Bool
         @State private var scrollTarget: ScrollTarget?
-    #endif
 
-    var body: some View {
-        #if os(iOS)
-            // The matching `.reorderContainer` lives on the `List` in
-            // `AppView` that hosts this `ForEach`.
-            ForEach(mpd.queue.songs, id: \.entryID) { song in
-                SongView(for: song, source: .queue)
-                    .equatable()
-                    .swipeActions {
-                        RemoveSongButton(song: song, source: .queue)
-                    }
-            }
-            .reorderable()
-            .mediaRowStyle()
-        #elseif os(macOS)
+        var body: some View {
             List {
-                ForEach(mpd.queue.songs, id: \.entryID) { song in
-                    SongView(for: song, source: .queue)
-                        .equatable()
-                        .swipeActions {
-                            RemoveSongButton(song: song, source: .queue)
-                        }
-                }
-                .reorderable()
-                .mediaRowStyle()
+                QueueRows()
             }
-            .reorderContainer(for: Song.self, itemID: \.entryID) { difference in
-                Task {
-                    await difference.perform(on: mpd.queue.songs, in: .queue)
-                }
-            }
+            .queueReorderContainer()
             .mediaListStyle()
             .focused($isFocused)
             .scrollToItem($scrollTarget)
@@ -174,7 +101,130 @@ private struct MediaList: View {
 
                 scrollTarget = ScrollTarget(id: song.entryID, animated: old != new)
             }
+        }
+    }
+#endif
+
+/// The songs in the queue, as rows of the `List` that hosts them.
+///
+/// Apply `queueReorderContainer()` to that list so the rows can be dragged
+/// into a new order.
+struct QueueRows: View {
+    @Environment(MPD.self) private var mpd
+
+    var body: some View {
+        ForEach(mpd.queue.songs, id: \.entryID) { song in
+            SongView(for: song, source: .queue)
+                .equatable()
+                .swipeActions {
+                    RemoveSongButton(song: song, source: .queue)
+                }
+        }
+        .reorderable()
+        .mediaRowStyle()
+    }
+}
+
+/// The actions on the queue: toggling consume mode, and clearing the queue or,
+/// when it is empty, filling it with AI.
+///
+/// The buttons are not wrapped in a container, so they can go in a toolbar
+/// item group or a stack.
+struct QueueActions: View {
+    @Environment(MPD.self) private var mpd
+    @Environment(NavigationManager.self) private var navigator
+
+    @State private var feedback = ActionFeedback()
+
+    private var isConsume: Bool {
+        mpd.status.isConsume ?? false
+    }
+
+    var body: some View {
+        AsyncButton(isConsume ? "Disable Consume" : "Enable Consume", systemSymbol: isConsume ? .flameFill : .flame) {
+            feedback.play(.selection(isConsume ? .off : .on))
+            try await mpd.status.toggleConsume()
+        }
+        .contentTransition(.symbolEffect(.replace.magic(fallback: .offUp)))
+        .animation(.snappy(duration: 0.25), value: isConsume)
+        .actionFeedback(feedback)
+
+        if !mpd.queue.songs.isEmpty {
+            AsyncButton("Clear Queue", systemSymbol: .trash) {
+                try await navigator.clearQueue()
+            }
+        } else if IntelligenceManager.isOffered {
+            Button("Fill Queue with AI", systemSymbol: IntelligenceManager.symbol) {
+                navigator.intelligenceTarget = .queue
+            }
+            .disabled(!IntelligenceManager.isEnabled)
+        }
+    }
+}
+
+extension NavigationManager {
+    /// Asks the user to confirm clearing the queue. On macOS, holding Shift
+    /// clears it right away.
+    func clearQueue() async throws {
+        #if os(macOS)
+            if NSEvent.modifierFlags.contains(.shift) {
+                try await ConnectionManager.command {
+                    try await $0.clearQueue()
+                }
+
+                return
+            }
         #endif
+
+        showClearQueueAlert = true
+    }
+}
+
+extension View {
+    /// Lets the queue rows in this list be dragged into a new order, moving
+    /// the songs in the queue on the server.
+    func queueReorderContainer() -> some View {
+        modifier(QueueReorderContainer())
+    }
+
+    /// Shows the confirmation for clearing the queue when
+    /// `NavigationManager.clearQueue()` asks for it.
+    func clearQueueConfirmation() -> some View {
+        modifier(ClearQueueConfirmation())
+    }
+}
+
+private struct QueueReorderContainer: ViewModifier {
+    @Environment(MPD.self) private var mpd
+
+    func body(content: Content) -> some View {
+        content
+            .reorderContainer(for: Song.self, itemID: \.entryID) { difference in
+                Task {
+                    await difference.perform(on: mpd.queue.songs, in: .queue)
+                }
+            }
+    }
+}
+
+private struct ClearQueueConfirmation: ViewModifier {
+    @Environment(NavigationManager.self) private var navigator
+
+    func body(content: Content) -> some View {
+        @Bindable var navigator = navigator
+
+        content
+            .confirmationDialog("Clear Queue", isPresented: $navigator.showClearQueueAlert, titleVisibility: .visible) {
+                AsyncButton("Clear", role: .destructive) {
+                    try await ConnectionManager.command {
+                        try await $0.clearQueue()
+                    }
+                }
+
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Are you sure you want to clear the queue?")
+            }
     }
 }
 

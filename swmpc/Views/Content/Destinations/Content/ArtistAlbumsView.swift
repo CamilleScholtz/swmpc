@@ -48,67 +48,26 @@ private struct ArtistHeaderView: View {
     let info: ArtistInfo?
 
     var body: some View {
-        #if os(iOS)
-            VStack(spacing: Layout.Spacing.large) {
-                ArtistImageView(for: artist, size: 180, initialsFontSize: 80)
-                    .shadow(color: .black.opacity(0.2), radius: Layout.Padding.medium, y: 6)
-                    .accessibilityLabel(Text(verbatim: artist.name))
-                    .contextMenu {
-                        ContextMenuView(for: artist)
-                    }
-
-                VStack(alignment: .center) {
-                    Text(artist.name)
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                        .fontDesign(.rounded)
-                        .lineLimit(3)
-                        .multilineTextAlignment(.center)
-
-                    ArtistSummaryView(albumCount: albumCount, genres: info?.genres ?? [])
+        MediaHeaderView {
+            ArtistImageView(for: artist, size: MediaHeaderMetrics.artworkSize, initialsFontSize: MediaHeaderMetrics.initialsFontSize)
+                .shadow(color: .black.opacity(0.2), radius: MediaHeaderMetrics.shadowRadius, y: MediaHeaderMetrics.shadowOffset)
+                .accessibilityLabel(Text(verbatim: artist.name))
+                .contextMenu {
+                    ContextMenuView(for: artist)
                 }
+        } details: {
+            MediaHeaderTitle(title: artist.name)
 
-                if let bio = info?.bio {
-                    Text(bio)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+            ArtistSummaryView(albumCount: albumCount, genres: info?.genres ?? [])
+        } footer: {
+            if let bio = info?.bio {
+                Text(bio)
+                    .font(MediaHeaderMetrics.footerFont)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(MediaHeaderMetrics.footerLineLimit)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.bottom, Layout.Spacing.medium)
-        #elseif os(macOS)
-            HStack(spacing: Layout.Spacing.large) {
-                ArtistImageView(for: artist, size: 100, initialsFontSize: 44)
-                    .shadow(color: .black.opacity(0.2), radius: Layout.Padding.small, y: 4)
-                    .accessibilityLabel(Text(verbatim: artist.name))
-                    .contextMenu {
-                        ContextMenuView(for: artist)
-                    }
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(artist.name)
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                        .fontDesign(.rounded)
-                        .lineLimit(3)
-
-                    ArtistSummaryView(albumCount: albumCount, genres: info?.genres ?? [])
-
-                    if let bio = info?.bio {
-                        Text(bio)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(3)
-                            .padding(.top, 3)
-                    }
-                }
-
-                Spacer()
-            }
-            .padding(.bottom, Layout.Spacing.medium)
-        #endif
+        }
     }
 }
 

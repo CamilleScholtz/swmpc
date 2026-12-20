@@ -24,13 +24,9 @@ struct PlaylistsView: View {
 
     @FocusState private var isFocused: Bool
 
-    private var playlists: [Playlist] {
-        [Playlist(name: "Favorites")] + (mpd.playlists.playlists ?? [])
-    }
-
     var body: some View {
         List {
-            ForEach(playlists) { playlist in
+            ForEach(mpd.playlists.all) { playlist in
                 if isRenamingPlaylist, playlist == playlistToRename {
                     RenamePlaylistField(
                         playlist: playlist,
@@ -74,35 +70,25 @@ struct PlaylistsView: View {
                     }
                     .buttonStyle(.plain)
                     .swipeActions {
-                        if playlist.name != "Favorites" {
+                        if !playlist.isFavorites {
                             Button("Delete", systemSymbol: .trash, role: .destructive) {
                                 playlistToDelete = playlist
                             }
                         }
                     }
                     .swipeActions(edge: .leading) {
-                        if playlist.name != "Favorites" {
+                        if !playlist.isFavorites {
                             Button("Rename", systemSymbol: .pencil) {
-                                isRenamingPlaylist = true
-                                playlistName = playlist.name
-                                playlistToRename = playlist
-                                isFocused = true
+                                startRenaming(playlist)
                             }
                             .tint(.accentColor)
                         }
                     }
                     .contextMenu {
-                        if playlist.name != "Favorites" {
-                            Button("Rename Playlist", systemSymbol: .pencil) {
-                                isRenamingPlaylist = true
-                                playlistName = playlist.name
-                                playlistToRename = playlist
-                                isFocused = true
-                            }
-
-                            Button("Delete Playlist", systemSymbol: .trash, role: .destructive) {
-                                playlistToDelete = playlist
-                            }
+                        PlaylistContextMenu(playlist: playlist) {
+                            startRenaming(playlist)
+                        } onDelete: {
+                            playlistToDelete = playlist
                         }
                     }
                     .mediaRowStyle()
@@ -119,17 +105,7 @@ struct PlaylistsView: View {
             guard !mpd.state.isLoadingPlaylists else { return }
             await loadPlaylistCounts()
         }
-        .confirmationDialog("Delete Playlist", item: $playlistToDelete, titleVisibility: .visible) { playlist in
-            AsyncButton("Delete", role: .destructive) {
-                try await ConnectionManager.command {
-                    try await $0.removePlaylist(playlist)
-                }
-            }
-
-            Button("Cancel", role: .cancel) {}
-        } message: { playlist in
-            Text("Are you sure you want to delete playlist ‘\(playlist.name)’?")
-        }
+        .deletePlaylistConfirmation($playlistToDelete)
         .toolbar {
             ToolbarItem {
                 Button("New Playlist", systemSymbol: .plus) {
@@ -160,8 +136,15 @@ struct PlaylistsView: View {
         }
     }
 
+    private func startRenaming(_ playlist: Playlist) {
+        isRenamingPlaylist = true
+        playlistName = playlist.name
+        playlistToRename = playlist
+        isFocused = true
+    }
+
     private func loadPlaylistCounts() async {
-        playlistSongCounts["Favorites"] = mpd.playlists.favorites.count
+        playlistSongCounts[Playlist.favorites.name] = mpd.playlists.favorites.count
 
         guard let allPlaylists = mpd.playlists.playlists else {
             return

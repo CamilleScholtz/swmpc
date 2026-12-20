@@ -530,7 +530,7 @@ struct CategoryPlaylistView: View {
         }
         .task(id: playlist) {
             for await _ in NotificationCenter.default.notifications(named: .playlistModifiedNotification) {
-                if playlist.name == "Favorites" {
+                if playlist.isFavorites {
                     let playlists = mpd.playlists
 
                     try? await ConnectionManager.command {

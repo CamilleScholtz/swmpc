@@ -135,6 +135,40 @@ private nonisolated enum PlaylistSymbolCandidates {
     /// The songs in the `Favorites` playlist.
     private(set) var favorites: [Song] = []
 
+    /// Favorites followed by the server's other playlists, in the order the
+    /// UI lists them. Favorites is always present, even before it exists on
+    /// the server.
+    var all: [Playlist] {
+        [.favorites] + (playlists ?? [])
+    }
+
+    /// Whether `song` is in Favorites.
+    func isFavorite(_ song: Song) -> Bool {
+        favorites.contains { $0.file == song.file }
+    }
+
+    /// Adds `song` to Favorites or removes it from Favorites.
+    ///
+    /// - Parameters:
+    ///   - isFavorite: Whether the song should be in Favorites.
+    ///   - song: The song to add or remove.
+    func setFavorite(_ isFavorite: Bool, for song: Song) async throws {
+        if isFavorite {
+            try await ConnectionManager.command {
+                try await $0.add(songs: [song], to: .favorites)
+            }
+        } else {
+            try await ConnectionManager.command {
+                try await $0.remove(songs: [song], from: .favorites)
+            }
+        }
+    }
+
+    /// Adds `song` to Favorites, or removes it if it is already there.
+    func toggleFavorite(_ song: Song) async throws {
+        try await setFavorite(!isFavorite(song), for: song)
+    }
+
     /// This asynchronous function sets the playlists available on the server.
     /// It also sets the songs in the `Favorites` playlist, attaches each
     /// playlist's symbol, and generates symbols for playlists that lack one.
@@ -152,7 +186,7 @@ private nonisolated enum PlaylistSymbolCandidates {
         let (allPlaylists, favorites) = try await fetchPlaylists(on: connection)
         try Task.checkCancellation()
 
-        playlists = allPlaylists.filter { $0.name != "Favorites" }.map {
+        playlists = allPlaylists.filter { !$0.isFavorites }.map {
             Playlist(name: $0.name, symbolName: symbolCache[$0.name].flatMap {
                 $0.isEmpty ? nil : $0
             })
@@ -180,9 +214,7 @@ private nonisolated enum PlaylistSymbolCandidates {
     ) async throws -> ([Playlist], [Song]) {
         let allPlaylists = try await connection.getPlaylists()
 
-        guard let favoritePlaylist = allPlaylists.first(where: {
-            $0.name == "Favorites"
-        }) else {
+        guard let favoritePlaylist = allPlaylists.first(where: \.isFavorites) else {
             return (allPlaylists, [])
         }
 
@@ -286,11 +318,20 @@ private nonisolated enum PlaylistSymbolCandidates {
 }
 
 extension Playlist {
+    /// The playlist that holds the user's favorite songs.
+    nonisolated static let favorites = Playlist(name: "Favorites")
+
+    /// Whether this is the Favorites playlist, which can be neither renamed
+    /// nor deleted.
+    nonisolated var isFavorites: Bool {
+        self == .favorites
+    }
+
     /// The SF Symbol shown for this playlist in the UI: a heart for
     /// Favorites, the assigned symbol, or the generic playlist symbol while
     /// none has been assigned yet.
     nonisolated var symbol: SFSymbol {
-        guard name != "Favorites" else {
+        guard !isFavorites else {
             return .heart
         }
 

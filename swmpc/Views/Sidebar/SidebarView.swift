@@ -27,9 +27,8 @@ struct SidebarView: View {
     private var playlists: [Playlist] {
         // Favorites always exists, so it keeps its row (and any selection)
         // while the rest of the list loads.
-        let favorites = Playlist(name: "Favorites")
-        guard mpd.state.isConnectionReady, !mpd.state.isLoadingPlaylists else { return [favorites] }
-        return [favorites] + (mpd.playlists.playlists ?? [])
+        guard mpd.state.isConnectionReady, !mpd.state.isLoadingPlaylists else { return [.favorites] }
+        return mpd.playlists.all
     }
 
     var body: some View {
@@ -71,21 +70,13 @@ struct SidebarView: View {
                         .keyboardShortcut(.none)
                         .help(Text(playlist.name))
                         .contextMenu {
-                            if playlist.name != "Favorites" {
-                                Button {
-                                    isRenamingPlaylist = true
-                                    playlistName = playlist.name
-                                    playlistToRename = playlist
-                                    isFocused = true
-                                } label: {
-                                    Label("Rename Playlist", systemSymbol: .pencil)
-                                }
-
-                                Button(role: .destructive) {
-                                    playlistToDelete = playlist
-                                } label: {
-                                    Label("Delete Playlist", systemSymbol: .trash)
-                                }
+                            PlaylistContextMenu(playlist: playlist) {
+                                isRenamingPlaylist = true
+                                playlistName = playlist.name
+                                playlistToRename = playlist
+                                isFocused = true
+                            } onDelete: {
+                                playlistToDelete = playlist
                             }
                         }
                     }
@@ -145,16 +136,6 @@ struct SidebarView: View {
         }
         .listStyle(.sidebar)
         .toolbar(removing: .sidebarToggle)
-        .confirmationDialog("Delete Playlist", item: $playlistToDelete, titleVisibility: .visible) { playlist in
-            AsyncButton("Delete", role: .destructive) {
-                try await ConnectionManager.command {
-                    try await $0.removePlaylist(playlist)
-                }
-            }
-
-            Button("Cancel", role: .cancel) {}
-        } message: { playlist in
-            Text("Are you sure you want to delete playlist ‘\(playlist.name)’?")
-        }
+        .deletePlaylistConfirmation($playlistToDelete)
     }
 }
