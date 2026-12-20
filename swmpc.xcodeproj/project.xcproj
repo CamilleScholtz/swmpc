@@ -137,16 +137,16 @@
           "product-name": "Shared",
           "build-phase": { "build-phase": "frameworks" },
         }, {
-          "package": "foundation-models-utilities",
-          "product-name": "FoundationModelsUtilities",
-          "build-phase": { "build-phase": "frameworks" },
-        }, {
           "package": "ButtonKit",
           "product-name": "ButtonKit",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "SFSafeSymbols",
           "product-name": "SFSafeSymbols",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "foundation-models-utilities",
+          "product-name": "FoundationModelsUtilities",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "swift-async-algorithms",
