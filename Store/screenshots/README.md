@@ -12,7 +12,7 @@ cut into five equal slides so devices and records can run across slide edges.
 | iPhone Duo (inner) | 2007×2853 | 10035×2853 | `APP_IPHONE_DUO` | `final/duo/` |
 | Mac | 2880×1800 | 14400×1800 | `APP_DESKTOP` | `final/mac/` |
 
-Extra sizes: `final/iphone/1206x2622`, `final/iphone/1290x2796`, `final/mac/2560x1600`, `final/mac/1440x900`.
+Extra sizes: `final/iphone/1206x2622`, `final/iphone/1290x2796`, `final/iphone/1284x2778` (6.5", `APP_IPHONE_65`, made by hand with `magick -resize`), `final/mac/2560x1600`, `final/mac/1440x900`.
 
 ## Layout
 
