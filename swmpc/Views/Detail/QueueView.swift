@@ -105,7 +105,7 @@ struct QueueView: View {
                             Image(systemSymbol: .trash)
                         }
                         .accessibilityLabel(Text("Clear Queue"))
-                    } else {
+                    } else if IntelligenceManager.isOffered {
                         Button {
                             navigator.intelligenceTarget = .queue
                         } label: {

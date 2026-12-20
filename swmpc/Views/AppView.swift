@@ -317,10 +317,12 @@ private struct LibraryStack: View {
                             .contentTransition(.symbolEffect(.replace.magic(fallback: .offUp)))
 
                             if mpd.queue.songs.isEmpty {
-                                Button("Fill Queue with AI", systemSymbol: IntelligenceManager.symbol) {
-                                    navigator.intelligenceTarget = .queue
+                                if IntelligenceManager.isOffered {
+                                    Button("Fill Queue with AI", systemSymbol: IntelligenceManager.symbol) {
+                                        navigator.intelligenceTarget = .queue
+                                    }
+                                    .disabled(!IntelligenceManager.isEnabled)
                                 }
-                                .disabled(!IntelligenceManager.isEnabled)
                             } else {
                                 Button("Clear Queue", systemSymbol: .trash) {
                                     navigator.showClearQueueAlert = true

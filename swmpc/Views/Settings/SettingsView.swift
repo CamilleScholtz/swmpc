@@ -53,14 +53,19 @@ struct SettingsView: View {
 
         #if os(iOS)
             static var allCases: [SettingCategory] {
-                [.connections, .intelligence]
+                [.connections, .intelligence].filter(\.isOffered)
             }
 
         #elseif os(macOS)
             static var allCases: [SettingCategory] {
-                [.connections, .behavior, .intelligence]
+                [.connections, .behavior, .intelligence].filter(\.isOffered)
             }
         #endif
+
+        /// AI settings are left out on storefronts that restrict AI features.
+        var isOffered: Bool {
+            self != .intelligence || !StorefrontManager.shared.restrictsIntelligence
+        }
 
         var image: SFSymbol {
             switch self {

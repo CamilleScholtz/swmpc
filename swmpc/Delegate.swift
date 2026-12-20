@@ -31,6 +31,9 @@ struct Delegate: App {
 
     init() {
         AppShortcuts.updateAppShortcutParameters()
+
+        // Start resolving the storefront before any view asks for it.
+        _ = StorefrontManager.shared
     }
 
     var body: some Scene {

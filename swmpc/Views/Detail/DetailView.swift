@@ -145,7 +145,7 @@ struct DetailView: View {
                         }
                     }
 
-                } else {
+                } else if IntelligenceManager.isOffered {
                     ToolbarItem {
                         Button("Fill Queue with AI", systemSymbol: IntelligenceManager.symbol) {
                             navigator.intelligenceTarget = .queue

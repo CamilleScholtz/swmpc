@@ -13861,6 +13861,41 @@
         }
       },
       "comment" : "Menu command that lowers the MPD volume."
+    },
+    "AI playlist generation is not available in your region" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI playlist generation is not available in your region"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Playlist-Erstellung ist in deiner Region nicht verfügbar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La generación de listas con IA no está disponible en tu región"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La génération de playlists par IA n'est pas disponible dans votre région"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afspeellijsten genereren met AI is niet beschikbaar in je regio"
+          }
+        }
+      },
+      "comment" : "Error shown by Siri and Shortcuts when AI features are withheld on the user's App Store storefront."
     }
   },
   "version" : "1.1"

@@ -20,6 +20,8 @@ enum IntelligenceManagerError: LocalizedError, CustomLocalizedStringResourceConv
     case missingToken
     /// The provider is misconfigured (e.g. an invalid custom base URL).
     case invalidConfiguration
+    /// AI features are withheld on this App Store storefront.
+    case regionRestricted
     /// The device does not support Apple Intelligence.
     case appleIntelligenceUnavailable
     /// Apple Intelligence is turned off or not ready yet.
@@ -53,6 +55,8 @@ enum IntelligenceManagerError: LocalizedError, CustomLocalizedStringResourceConv
             "API token missing: Add a token in Settings"
         case .invalidConfiguration:
             "Invalid provider configuration: Check the base URL in Settings"
+        case .regionRestricted:
+            "AI playlist generation is not available in your region"
         case .appleIntelligenceUnavailable:
             "Apple Intelligence is not available on this device: Select another provider in Settings"
         case .appleIntelligenceNotReady:
@@ -395,9 +399,14 @@ nonisolated enum IntelligenceManager {
 
     /// Why the selected provider cannot be used right now, or `nil` when it
     /// can. Apple Intelligence needs a supported, ready device with quota
-    /// left; any other provider needs a token (or a custom endpoint).
+    /// left; any other provider needs a token (or a custom endpoint). No
+    /// provider can be used on a storefront that restricts AI features.
     static var unavailableReason: IntelligenceManagerError? {
-        switch currentProvider {
+        guard !StorefrontManager.lastKnownRestrictsIntelligence else {
+            return .regionRestricted
+        }
+
+        return switch currentProvider {
         case .apple:
             switch PrivateCloudCompute.status {
             case .available:
@@ -416,8 +425,14 @@ nonisolated enum IntelligenceManager {
         }
     }
 
-    /// Whether the selected provider is configured and usable. This is the
-    /// sole gate for AI features.
+    /// Whether AI features may be shown at all. They are hidden entirely on
+    /// storefronts that restrict them, instead of being shown disabled.
+    @MainActor static var isOffered: Bool {
+        !StorefrontManager.shared.restrictsIntelligence
+    }
+
+    /// Whether the selected provider is configured and usable. This gates
+    /// AI features wherever they are offered.
     static var isEnabled: Bool {
         unavailableReason == nil
     }
@@ -469,6 +484,10 @@ nonisolated enum IntelligenceManager {
                      onAlbums: (@Sendable ([String]) -> Void)? = nil)
         async throws -> [Song]
     {
+        guard await !StorefrontManager.checkRestrictsIntelligence() else {
+            throw IntelligenceManagerError.regionRestricted
+        }
+
         let provider = currentProvider
 
         do {

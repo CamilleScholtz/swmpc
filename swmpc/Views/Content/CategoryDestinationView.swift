@@ -490,11 +490,13 @@ struct CategoryPlaylistView: View {
         .appEntityIdentifier(EntityIdentifier(for: PlaylistEntity.self, identifier: playlist.name))
         .toolbar {
             if songs?.isEmpty ?? true {
-                ToolbarItem {
-                    Button("Fill playlist with AI", systemSymbol: IntelligenceManager.symbol) {
-                        navigator.intelligenceTarget = .playlist(playlist)
+                if IntelligenceManager.isOffered {
+                    ToolbarItem {
+                        Button("Fill playlist with AI", systemSymbol: IntelligenceManager.symbol) {
+                            navigator.intelligenceTarget = .playlist(playlist)
+                        }
+                        .disabled(!IntelligenceManager.isEnabled)
                     }
-                    .disabled(!IntelligenceManager.isEnabled)
                 }
             } else {
                 ToolbarItem {

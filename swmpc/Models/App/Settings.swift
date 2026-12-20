@@ -16,6 +16,7 @@ nonisolated enum Setting {
 
     static let intelligenceModel = "intelligence_model"
     static let customHost = "custom_host"
+    static let storefront = "storefront"
 
     static let albumSearchFields = "album_search_fields"
     static let artistSearchFields = "artist_search_fields"
