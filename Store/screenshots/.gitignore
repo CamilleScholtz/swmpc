@@ -1,0 +1,12 @@
+# Third-party device and record models (not ours to redistribute)
+models/
+# Regenerable or machine-local
+renders/
+*.blend1
+demo/music/
+demo/database
+demo/state
+demo/sticker.sql
+demo/mpd.log
+# Simulator preference backups (contain real server settings)
+demo/prefs-backup/
