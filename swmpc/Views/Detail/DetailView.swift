@@ -14,6 +14,46 @@ private extension Layout.Size {
     static let detailControlsHeight: CGFloat = 80
 }
 
+#if os(macOS)
+    struct LoadingPlayerView: View {
+        let connecting: Bool
+
+        var body: some View {
+            ZStack {
+                ArtworkView(image: nil)
+                    .frame(width: Layout.Size.artworkWidth, height: Layout.Size.artworkWidth)
+                    .clipShape(.rect(cornerRadius: Layout.CornerRadius.large))
+                    .overlay(alignment: .bottom) {
+                        if connecting {
+                            ConnectingLabel()
+                                .offset(y: Layout.Padding.large * 2)
+                        }
+                    }
+                    .offset(y: -Layout.Size.detailControlsHeight)
+
+                VStack(spacing: Layout.Spacing.large) {
+                    LoadingText()
+                    Capsule().frame(height: 4)
+                    HStack(spacing: 40) {
+                        Image(systemSymbol: .repeat)
+                        Image(systemSymbol: .backwardFill)
+                        Image(systemSymbol: .playFill).font(.largeTitle)
+                        Image(systemSymbol: .forwardFill)
+                        Image(systemSymbol: .shuffle)
+                    }
+                    .font(.title2)
+                }
+                .foregroundStyle(Color(.secondarySystemFill))
+                .frame(height: Layout.Size.detailControlsHeight)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .padding(Layout.Padding.large * 4)
+                .accessibilityHidden(true)
+            }
+            .ignoresSafeArea(edges: .vertical)
+        }
+    }
+#endif
+
 struct DetailView: View {
     @Environment(MPD.self) private var mpd
     @Environment(NavigationManager.self) private var navigator

@@ -16,6 +16,7 @@ enum ViewError: Error {
 
 struct AppView: View {
     @Environment(MPD.self) private var mpd
+    @Environment(ServerManager.self) private var serverManager
     @Environment(NavigationManager.self) private var navigator
     @Environment(\.colorScheme) private var colorScheme
 
@@ -29,141 +30,137 @@ struct AppView: View {
 
     var body: some View {
         @Bindable var navigator = navigator
+        let connected = mpd.state.isConnectionReady
+        let failed = !connected && (serverManager.selectedServer == nil || mpd.state.failureDescription != nil)
 
         Group {
-            if !mpd.state.isConnectionReady {
-                ErrorView()
-            } else {
-                Group {
-                    #if os(iOS)
-                        TabView(selection: $navigator.category) {
-                            ForEach(CategoryDestination.categories) { category in
-                                Tab(value: category) {
-                                    NavigationStack(path: $navigator[path: category]) {
-                                        CategoryDestinationView()
-                                            .navigationDestination(for: ContentDestination.self) { destination in
-                                                ContentDestinationView(destination: destination)
-                                            }
-                                    }
-                                    .overlay {
-                                        LoadingView()
-                                    }
-                                } label: {
-                                    Label {
-                                        category.label
-                                    } icon: {
-                                        Image(systemSymbol: category.symbol)
-                                    }
-                                }
+            #if os(iOS)
+                TabView(selection: $navigator.category) {
+                    ForEach(CategoryDestination.categories) { category in
+                        Tab(value: category) {
+                            LibraryStack(category: category, failed: failed)
+                        } label: {
+                            Label {
+                                category.label
+                            } icon: {
+                                Image(systemSymbol: category.symbol)
                             }
+                        }
+                    }
 
-                            Tab(value: CategoryDestination.search, role: .search) {
-                                NavigationStack(path: $navigator[path: .search]) {
-                                    SearchView()
-                                        .navigationDestination(for: ContentDestination.self) { destination in
-                                            ContentDestinationView(destination: destination)
-                                        }
-                                }
-                            }
-                        }
-                        .tabViewStyle(.sidebarAdaptable)
-                        .tabViewSearchActivation(.searchTabSelection)
-                        .background {
-                            SearchShortcut()
-                        }
-                        .tabViewBottomAccessory {
-                            Button {
-                                navigator.showNowPlaying.toggle()
-                            } label: {
-                                DetailMiniView()
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityHint(Text("Opens Now Playing"))
-                            .matchedTransitionSource(id: 1, in: namespace)
-                        }
-                        .fullScreenCover(isPresented: $navigator.showNowPlaying) {
-                            NowPlayingView()
-                                .navigationTransition(.zoom(sourceID: 1, in: namespace))
-                                .sheet(item: $navigator.intelligenceTarget) { target in
-                                    IntelligenceView(target: target)
-                                }
-                                .confirmationDialog("Clear Queue", isPresented: $navigator.showClearQueueAlert, titleVisibility: .visible) {
-                                    AsyncButton("Clear", role: .destructive) {
-                                        try await ConnectionManager.command {
-                                            try await $0.clearQueue()
-                                        }
-                                    }
-
-                                    Button("Cancel", role: .cancel) {}
-                                } message: {
-                                    Text("Are you sure you want to clear the queue?")
-                                }
-                        }
-                    #elseif os(macOS)
-                        NavigationSplitView(columnVisibility: $columnVisibility) {
-                            SidebarView()
-                                .navigationSplitViewColumnWidth(Layout.Size.sidebarWidth)
-                        } content: {
-                            NavigationStack(path: $navigator.path) {
-                                CategoryDestinationView()
-                                    .navigationDestination(for: ContentDestination.self) { destination in
-                                        ContentDestinationView(destination: destination)
-                                            .navigationTitle(navigator.category.label)
-                                    }
-                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            }
-                            .navigationSplitViewColumnWidth(Layout.Size.contentWidth)
-                            .overlay {
-                                LoadingView()
-                            }
-                        } detail: {
-                            // XXX: The scrollview is a hack to hide apply the scroll edge effect.
-                            ZStack {
-                                ScrollView {}
-                                    .scrollContentBackground(.visible)
-
-                                DetailView()
-                            }
-                            .scrollEdgeEffectStyle(.soft, for: .vertical)
-                        }
-                        .onChange(of: columnVisibility) { _, value in
-                            // XXX: Little hacky, is there not some setting?
-                            if value != .all {
-                                columnVisibility = .all
-                            }
-                        }
-                        .simultaneousGesture(
-                            TapGesture()
-                                .onEnded {
-                                    guard navigator.showQueuePanel else {
-                                        return
-                                    }
-
-                                    withAnimation(.spring) {
-                                        navigator.showQueuePanel = false
-                                    }
-                                },
-                        )
-                        .overlay(alignment: .trailing) {
-                            if navigator.showQueuePanel {
-                                QueueView()
-                                    .frame(width: Layout.Size.contentWidth)
-                                    .overlay(alignment: .leading) {
-                                        Rectangle()
-                                            .ignoresSafeArea(.container, edges: .top)
-                                            .frame(width: 1)
-                                            .foregroundStyle(colorScheme == .dark ? .black : Color(.secondarySystemFill))
-                                    }
-                                    .transition(.move(edge: .trailing).combined(with: .opacity))
-                            }
-                        }
-                    #endif
+                    Tab(value: CategoryDestination.search, role: .search) {
+                        LibraryStack(category: .search, failed: failed)
+                    }
                 }
-            }
+                .tabViewStyle(.sidebarAdaptable)
+                .tabViewSearchActivation(.searchTabSelection)
+                .background {
+                    SearchShortcut()
+                }
+                .tabViewBottomAccessory {
+                    if !connected || mpd.state.isLoadingPlayback {
+                        if !connected && !failed {
+                            ConnectingLabel()
+                        } else {
+                            LoadingMiniView()
+                        }
+                    } else {
+                        Button {
+                            navigator.showNowPlaying.toggle()
+                        } label: {
+                            DetailMiniView()
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text("Opens Now Playing"))
+                        .matchedTransitionSource(id: 1, in: namespace)
+                    }
+                }
+                .fullScreenCover(isPresented: $navigator.showNowPlaying) {
+                    NowPlayingView()
+                        .navigationTransition(.zoom(sourceID: 1, in: namespace))
+                        .sheet(item: $navigator.intelligenceTarget) { target in
+                            IntelligenceView(target: target)
+                        }
+                        .confirmationDialog("Clear Queue", isPresented: $navigator.showClearQueueAlert, titleVisibility: .visible) {
+                            AsyncButton("Clear", role: .destructive) {
+                                try await ConnectionManager.command {
+                                    try await $0.clearQueue()
+                                }
+                            }
+
+                            Button("Cancel", role: .cancel) {}
+                        } message: {
+                            Text("Are you sure you want to clear the queue?")
+                        }
+                }
+                .onChange(of: connected) {
+                    if !connected { navigator.showNowPlaying = false }
+                }
+            #elseif os(macOS)
+                NavigationSplitView(columnVisibility: $columnVisibility) {
+                    SidebarView()
+                        .disabled(!connected)
+                        .navigationSplitViewColumnWidth(Layout.Size.sidebarWidth)
+                } content: {
+                    LibraryStack(category: navigator.category, failed: failed)
+                        .navigationSplitViewColumnWidth(Layout.Size.contentWidth)
+                } detail: {
+                    if failed {
+                        ErrorView()
+                    } else if !connected || mpd.state.isLoadingPlayback {
+                        LoadingPlayerView(connecting: !connected)
+                    } else {
+                        // XXX: The scrollview is a hack to hide apply the scroll edge effect.
+                        ZStack {
+                            ScrollView {}
+                                .scrollContentBackground(.visible)
+
+                            DetailView()
+                        }
+                        .scrollEdgeEffectStyle(.soft, for: .vertical)
+                    }
+                }
+                .onChange(of: columnVisibility) { _, value in
+                    // XXX: Little hacky, is there not some setting?
+                    if value != .all {
+                        columnVisibility = .all
+                    }
+                }
+                .simultaneousGesture(
+                    TapGesture()
+                        .onEnded {
+                            guard navigator.showQueuePanel else {
+                                return
+                            }
+
+                            withAnimation(.spring) {
+                                navigator.showQueuePanel = false
+                            }
+                        },
+                )
+                .overlay(alignment: .trailing) {
+                    if connected, navigator.showQueuePanel {
+                        QueueView()
+                            .frame(width: Layout.Size.contentWidth)
+                            .overlay(alignment: .leading) {
+                                Rectangle()
+                                    .ignoresSafeArea(.container, edges: .top)
+                                    .frame(width: 1)
+                                    .foregroundStyle(colorScheme == .dark ? .black : Color(.secondarySystemFill))
+                            }
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+                }
+            #endif
         }
         .task(priority: .medium) {
             WidgetCenter.shared.reloadAllTimelines()
             try? await mpd.status.startTrackingElapsed()
+        }
+        .onChange(of: navigator.category) { _, category in
+            if category.type == .playlist {
+                mpd.database.deselect()
+            }
         }
         .onDisappear {
             mpd.status.stopTrackingElapsed()
@@ -192,6 +189,57 @@ struct AppView: View {
         #elseif os(macOS)
         .frame(minWidth: Layout.Size.sidebarWidth + Layout.Size.contentWidth + Layout.Size.detailWidth, minHeight: Layout.Size.detailWidth)
         #endif
+    }
+}
+
+/// Keep the navigation chrome in place without starting any media tasks
+/// or restoring a pushed destination until the server is ready.
+private struct LibraryStack: View {
+    @Environment(MPD.self) private var mpd
+    @Environment(NavigationManager.self) private var navigator
+
+    let category: CategoryDestination
+    let failed: Bool
+
+    var body: some View {
+        @Bindable var navigator = navigator
+
+        if mpd.state.isConnectionReady {
+            NavigationStack(path: $navigator[path: category]) {
+                Group {
+                    #if os(iOS)
+                        if category == .search {
+                            SearchView()
+                        } else {
+                            CategoryDestinationView()
+                        }
+                    #elseif os(macOS)
+                        CategoryDestinationView()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    #endif
+                }
+                .navigationDestination(for: ContentDestination.self) { destination in
+                    ContentDestinationView(destination: destination)
+                    #if os(macOS)
+                        .navigationTitle(category.label)
+                    #endif
+                }
+            }
+        } else {
+            NavigationStack {
+                LoadingView(type: category.type, animated: !failed)
+                    .navigationTitle(category.label)
+                #if os(iOS)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .overlay {
+                        if failed {
+                            ErrorView()
+                                .background(.regularMaterial)
+                        }
+                    }
+                #endif
+            }
+        }
     }
 }
 

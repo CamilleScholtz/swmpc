@@ -10,12 +10,27 @@ import MPDKit
 import SFSafeSymbols
 import SwiftUI
 
+struct LoadingMiniView: View {
+    var body: some View {
+        HStack(spacing: Layout.Spacing.small) {
+            RoundedRectangle(cornerRadius: Layout.CornerRadius.small / 1.5)
+                .frame(width: DetailMiniView.artworkSize, height: DetailMiniView.artworkSize)
+            LoadingText()
+            Image(systemSymbol: .playFill)
+            Image(systemSymbol: .forwardFill)
+        }
+        .foregroundStyle(Color(.secondarySystemFill))
+        .padding(.horizontal, Layout.Padding.large)
+        .accessibilityHidden(true)
+    }
+}
+
 struct DetailMiniView: View {
     @Environment(MPD.self) private var mpd
 
     @State private var artwork: Artwork?
 
-    private static let artworkSize: CGFloat = 32
+    fileprivate static let artworkSize: CGFloat = 32
 
     var body: some View {
         HStack(spacing: Layout.Spacing.small) {

@@ -25,11 +25,11 @@ struct SidebarView: View {
     @FocusState private var isFocused: Bool
 
     private var playlists: [Playlist] {
-        if let existing = mpd.playlists.playlists, !existing.isEmpty {
-            [Playlist(name: "Favorites")] + existing
-        } else {
-            [Playlist(name: "Favorites")]
-        }
+        // Favorites always exists, so it keeps its row (and any selection)
+        // while the rest of the list loads.
+        let favorites = Playlist(name: "Favorites")
+        guard mpd.state.isConnectionReady, !mpd.state.isLoadingPlaylists else { return [favorites] }
+        return [favorites] + (mpd.playlists.playlists ?? [])
     }
 
     var body: some View {
@@ -88,6 +88,20 @@ struct SidebarView: View {
                                 }
                             }
                         }
+                    }
+                }
+
+                if !mpd.state.isConnectionReady || mpd.state.isLoadingPlaylists {
+                    ForEach(0 ..< 3) { index in
+                        Label {
+                            Capsule()
+                                .frame(width: index.isMultiple(of: 2) ? 86 : 64, height: 10)
+                        } icon: {
+                            RoundedRectangle(cornerRadius: 4)
+                                .frame(width: 14, height: 14)
+                        }
+                        .foregroundStyle(Color(.secondarySystemFill))
+                        .accessibilityHidden(true)
                     }
                 }
 

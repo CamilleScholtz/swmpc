@@ -19,7 +19,7 @@ import SwiftUI
 /// The content sits in a scroll view even though it never scrolls, so that
 /// the toolbar above it treats it the same as the lists it stands in for and
 /// draws the same edge.
-struct EmptyStateView: View {
+struct EmptyStateView<Actions: View>: View {
     /// The symbol describing what is missing.
     let symbol: SFSymbol
 
@@ -29,6 +29,9 @@ struct EmptyStateView: View {
     /// What the user can do about it.
     let description: LocalizedStringResource
 
+    /// Controls shown below the explanation, such as a retry button.
+    @ViewBuilder let actions: Actions
+
     @State private var hasAppeared = false
 
     var body: some View {
@@ -37,6 +40,7 @@ struct EmptyStateView: View {
                 Image(systemSymbol: symbol)
                     .font(.largeTitle)
                     .symbolEffect(.drawOff, isActive: !hasAppeared)
+                    .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
 
                 VStack(spacing: Layout.Spacing.small / 2) {
@@ -46,8 +50,10 @@ struct EmptyStateView: View {
                     Text(description)
                         .font(.subheadline)
                 }
+                .foregroundStyle(.secondary)
+
+                actions
             }
-            .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .padding(.horizontal, Layout.Padding.large)
             .frame(maxWidth: .infinity)
@@ -56,6 +62,14 @@ struct EmptyStateView: View {
         .scrollBounceBehavior(.basedOnSize)
         .task {
             hasAppeared = true
+        }
+    }
+}
+
+extension EmptyStateView where Actions == EmptyView {
+    init(symbol: SFSymbol, title: LocalizedStringResource, description: LocalizedStringResource) {
+        self.init(symbol: symbol, title: title, description: description) {
+            EmptyView()
         }
     }
 }

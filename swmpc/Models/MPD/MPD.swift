@@ -77,7 +77,7 @@ import OSLog
     private let libraryRefresh = RefreshWorker()
 
     init() {
-        database = DatabaseManager(state: state)
+        database = DatabaseManager()
         queue = QueueManager()
         playlists = PlaylistManager(state: state)
 
@@ -288,6 +288,9 @@ import OSLog
     private func cancelRefreshes() {
         playbackRefresh.cancel()
         libraryRefresh.cancel()
+        state.isLoadingPlaylists = true
+        state.isLoadingPlayback = true
+        database.invalidate()
         queue.invalidate()
         status.cancelNowPlayingArtwork()
     }
@@ -324,8 +327,9 @@ import OSLog
         if !events.isDisjoint(with: [.queue, .player, .options, .mixer]) {
             var revision: QueueRevision?
             try await refresh { revision = try await status.set(on: command) }
+            try Task.checkCancellation()
+            state.isLoadingPlayback = false
             if events.contains(.queue) {
-                try Task.checkCancellation()
                 queue.pendingRevision = revision
                 libraryRefresh.enqueue([.queue], perform: refreshLibrary)
             }
@@ -345,7 +349,7 @@ import OSLog
             try await refresh { try await playlists.set(on: command) }
         }
         if events.contains(.database) {
-            try await refresh { try await database.set(on: command) }
+            try await refresh { try await database.refresh(on: command) }
         }
     }
 

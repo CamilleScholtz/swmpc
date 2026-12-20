@@ -146,6 +146,9 @@ private nonisolated enum PlaylistSymbolCandidates {
     func set(on connection: ConnectionManager<some ConnectionMode>)
         async throws
     {
+        defer {
+            if !Task.isCancelled { state.isLoadingPlaylists = false }
+        }
         let (allPlaylists, favorites) = try await fetchPlaylists(on: connection)
         try Task.checkCancellation()
 
@@ -192,9 +195,7 @@ private nonisolated enum PlaylistSymbolCandidates {
 
     /// Gets songs for a specific playlist.
     func getSongs(for playlist: Playlist) async throws -> [Song] {
-        defer { state.isLoading = false }
-
-        return try await ConnectionManager.command {
+        try await ConnectionManager.command {
             try await $0.getSongs(from: .playlist(playlist))
         }
     }

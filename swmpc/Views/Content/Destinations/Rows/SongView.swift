@@ -28,14 +28,16 @@ struct SongView: View, Equatable {
     #endif
 
     #if os(iOS)
-        let trackSize: CGFloat = 30
+        static let trackSize: CGFloat = 30
     #elseif os(macOS)
-        let trackSize: CGFloat = 20
+        static let trackSize: CGFloat = 20
     #endif
 
     @State private var feedback = ActionFeedback()
 
     var body: some View {
+        let trackSize = Self.trackSize
+
         ZStack(alignment: .trailing) {
             Button {
                 feedback.play(.impact(weight: .light))

@@ -5,6 +5,7 @@
 //  Created by Camille Scholtz on 08/11/2024.
 //
 
+import Dispatch
 import MPDKit
 import Observation
 
@@ -34,105 +35,149 @@ struct SearchResults: Sendable {
 
 /// Manages the MPD database, handling artists, albums, and song queries.
 @Observable final class DatabaseManager {
-    /// The state manager, used to indicate when data is being fetched.
-    @ObservationIgnored private let state: StateManager
+    /// Drops the lists that are cheapest to fetch again when memory runs low.
+    @ObservationIgnored private let memoryPressure = DispatchSource.makeMemoryPressureSource(
+        eventMask: [.warning, .critical], queue: .main,
+    )
 
     /// Creates a new database manager.
-    ///
-    /// - Parameter state: An instance of `StateManager` to report back loading
-    ///                    activity for UI updates.
-    init(state: StateManager) {
-        self.state = state
+    init() {
+        memoryPressure.setEventHandler { [weak self] in
+            self?.evictSongs()
+        }
+        memoryPressure.activate()
     }
 
-    /// The collection of currently loaded media items (e.g., albums, artists,
-    /// or songs) based on the active `type`.
-    private(set) var media: MediaCollection?
+    deinit {
+        memoryPressure.cancel()
+    }
 
-    /// How many albums each artist has, keyed by artist identifier.
-    ///
-    /// Filled in alongside the artist list, which is itself derived from the
-    /// albums, so the rows don't each have to query the server for their own
-    /// count.
-    private(set) var artistAlbumCounts: [String: Int] = [:]
+    private struct Selection: Equatable {
+        let type: MediaType
+        let sort: MPDKit.SortDescriptor
+    }
 
-    /// The current type of media being displayed or managed (e.g., albums,
-    /// artists).
-    private(set) var type: MediaType = .album
+    private struct Category {
+        let media: MediaCollection
+        let sort: MPDKit.SortDescriptor
+        let artistAlbumCounts: [String: Int]
+    }
 
-    /// The current sort option being used.
-    private(set) var sort: MPDKit.SortDescriptor = .default
+    // Keep only the most recent ordering of each category. The visible list
+    // stays mounted while a different category or sort is being fetched.
+    @ObservationIgnored private var cached: [MediaType: Category] = [:]
+    private var current: Category?
 
-    /// Sets the media type and/or sort descriptor and fetches corresponding
-    /// media from MPD.
-    ///
-    /// This method only fetches new data if the type or sort has changed.
-    ///
-    /// A refresh that passes neither a type nor a sort comes from a database
-    /// change, which also invalidates the collections cached for searching.
-    ///
-    /// - Parameters:
-    ///   - connection: The connection to load over.
-    ///   - type: The media type to fetch (album, artist, song, or playlist).
-    ///           If `nil`, retains the current type.
-    ///   - sort: The sort descriptor for ordering results.
-    ///           If `nil`, retains the current sort.
-    /// - Throws: An error if the MPD connection fails or the fetch is
-    ///           cancelled.
-    func set(on connection: ConnectionManager<some ConnectionMode>,
-             type: MediaType? = nil,
-             sort: MPDKit.SortDescriptor? = nil)
-        async throws
-    {
-        defer {
-            if !Task.isCancelled { state.isLoading = false }
+    /// What the user is looking at, which may still be loading. Refreshes
+    /// reload this rather than whatever `current` happens to hold, and
+    /// nothing is reloaded while it is `nil`.
+    @ObservationIgnored private var selection: Selection?
+
+    /// The selection a `select` call is fetching, so the initial database
+    /// refresh doesn't fetch the same list a second time.
+    @ObservationIgnored private var pending: Selection?
+
+    /// Whether the next refresh is the one every new connection starts with.
+    @ObservationIgnored private var awaitingInitialRefresh = true
+
+    var media: MediaCollection? { current?.media }
+    var artistAlbumCounts: [String: Int] { current?.artistAlbumCounts ?? [:] }
+    /// `nil` until a list is loaded, so nothing matches a selection by default.
+    var type: MediaType? { media?.type }
+    var sort: MPDKit.SortDescriptor? { current?.sort }
+
+    /// Check the cache before opening a command connection, not after its handshake.
+    func select(type: MediaType, sort: MPDKit.SortDescriptor) async throws {
+        try Task.checkCancellation()
+        let requested = Selection(type: type, sort: sort)
+        selection = requested
+
+        if self.type == type, self.sort == sort {
+            return
         }
-
-        guard type != self.type || sort != self.sort else {
+        if let category = cached[type], category.sort == sort {
+            current = category
             return
         }
 
-        let sortToUse: MPDKit.SortDescriptor = sort ?? self.sort
+        pending = requested
+        defer {
+            if pending == requested { pending = nil }
+        }
 
-        var newMedia: MediaCollection?
-        var newArtistAlbumCounts: [String: Int] = [:]
+        try await ConnectionManager.command { connection in
+            try await self.load(on: connection, requested)
+        }
+    }
 
-        switch type ?? self.type {
+    /// Search and playlists have their own lists. Don't pin the previous
+    /// category through `current` when only the cache should own it.
+    func deselect() {
+        selection = nil
+        current = nil
+    }
+
+    func invalidate() {
+        deselect()
+        clearCache()
+        awaitingInitialRefresh = true
+    }
+
+    /// Search can retain the same song array. Leave `current` alone so an
+    /// open Songs list stays usable until the user switches categories.
+    private func evictSongs() {
+        cached[.song] = nil
+        clearSearchCache()
+    }
+
+    private func clearCache() {
+        cached.removeAll()
+        clearSearchCache()
+    }
+
+    private func clearSearchCache() {
+        library = nil
+        preparation?.cancel()
+        preparation = nil
+    }
+
+    /// A database event invalidates every ordering, but only the selected one
+    /// needs refetching now. Keep it on screen until its replacement arrives.
+    func refresh(on connection: ConnectionManager<some ConnectionMode>) async throws {
+        clearCache()
+        let initial = awaitingInitialRefresh
+        awaitingInitialRefresh = false
+        guard let selection else { return }
+        // On connect, a list the view already requested is fetched over a
+        // connection opened after the cache was invalidated.
+        guard !initial || pending != selection else { return }
+        try await load(on: connection, selection)
+    }
+
+    private func load(on connection: ConnectionManager<some ConnectionMode>,
+                      _ requested: Selection) async throws
+    {
+        let media: MediaCollection
+        var counts: [String: Int] = [:]
+        switch requested.type {
         case .album:
-            let albums = try await connection.getAlbums(sort: sortToUse)
-
-            newMedia = .albums(albums)
+            media = try await .albums(connection.getAlbums(sort: requested.sort))
         case .artist:
-            let result = try await connection.getArtistsWithAlbumCounts(
-                sort: sortToUse,
-            )
-
-            newMedia = .artists(result.artists)
-            newArtistAlbumCounts = result.albumCounts
+            let result = try await connection.getArtistsWithAlbumCounts(sort: requested.sort)
+            media = .artists(result.artists)
+            counts = result.albumCounts
         case .song:
-            let songs = try await connection.getSongs(from: Source.database,
-                                                      sort: sortToUse)
-
-            newMedia = .songs(songs)
+            media = try await .songs(connection.getSongs(from: Source.database, sort: requested.sort))
         case .playlist:
-            newMedia = nil
+            return
         }
 
         try Task.checkCancellation()
-
-        media = newMedia
-        artistAlbumCounts = newArtistAlbumCounts
-
-        if type == nil, sort == nil {
-            library = nil
-        }
-
-        if let type {
-            self.type = type
-        }
-        if let sort {
-            self.sort = sort
-        }
+        let category = Category(media: media, sort: requested.sort, artistAlbumCounts: counts)
+        cached[requested.type] = category
+        // A load that finishes late must not undo a selection made while it ran.
+        guard selection == requested else { return }
+        current = category
     }
 
     /// Checks if a song matches the search query against specified fields.
@@ -221,7 +266,7 @@ struct SearchResults: Sendable {
     /// matches against, unless they are already cached.
     ///
     /// The albums and songs are fetched over a single command connection,
-    /// reusing whichever of them is already loaded for the active category.
+    /// reusing any collections already loaded while browsing.
     /// Artists and their album counts are derived from the albums, the same
     /// way the artist list itself is, so they cost no further round trip.
     ///
@@ -239,15 +284,14 @@ struct SearchResults: Sendable {
         let loadedAlbums: [Album]?
         let loadedSongs: [Song]?
 
-        switch media {
-        case let .albums(albums):
+        if case let .albums(albums) = cached[.album]?.media {
             loadedAlbums = albums
-            loadedSongs = nil
-        case let .songs(songs):
+        } else {
             loadedAlbums = nil
+        }
+        if case let .songs(songs) = cached[.song]?.media {
             loadedSongs = songs
-        case .artists, nil:
-            loadedAlbums = nil
+        } else {
             loadedSongs = nil
         }
 
@@ -276,12 +320,15 @@ struct SearchResults: Sendable {
                                artistAlbumCounts: artistAlbumCounts)
             }
 
+            try Task.checkCancellation()
             library = loaded
         }
 
         self.preparation = preparation
 
-        defer { self.preparation = nil }
+        defer {
+            if self.preparation == preparation { self.preparation = nil }
+        }
 
         try await preparation.value
     }

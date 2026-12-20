@@ -112,7 +112,7 @@ struct LibrarySearchView<Placeholder: View>: View {
                 placeholder
                     .overlay {
                         if isSearching {
-                            ProgressView()
+                            LoadingView(type: preferredType ?? .artist)
                         }
                     }
             }

@@ -148,10 +148,60 @@
       }
     },
     "%@ is already in Favorites" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist bereits in den Favoriten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ya está en favoritos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est déjà dans les favoris"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ staat al in favorieten"
+          }
+        }
+      }
     },
     "%@ is not in Favorites" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist nicht in den Favoriten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no está en favoritos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n'est pas dans les favoris"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ staat niet in favorieten"
+          }
+        }
+      }
     },
     "%@ kbps" : {
       "comment" : "Bitrate of the audio being played, in kilobits per second.",
@@ -555,6 +605,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toegang is geweigerd; dit kan opnieuw worden ingeschakeld in Systeeminstellingen onder 'Privacy en beveiliging'"
+          }
+        }
+      }
+    },
+    "Add a server in Settings to get started." : {
+      "comment" : "Shown when no MPD server is selected.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge in den Einstellungen einen Server hinzu, um loszulegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a server in Settings to get started."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade un servidor en Ajustes para empezar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez un serveur dans les Paramètres pour commencer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg een server toe in Instellingen om te beginnen."
           }
         }
       }
@@ -1078,7 +1163,32 @@
       }
     },
     "Added %@ to Favorites" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ zu den Favoriten hinzugefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ añadido a favoritos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ajouté aux favoris"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ toegevoegd aan favorieten"
+          }
+        }
+      }
     },
     "Added %lld songs from %lld albums to %@" : {
       "localizations" : {
@@ -1086,6 +1196,30 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Added %1$lld songs from %2$lld albums to %3$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Titel aus %2$lld Alben zu %3$@ hinzugefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld canciones de %2$lld álbumes añadidas a %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld morceaux de %2$lld albums ajoutés à %3$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld nummers van %2$lld albums toegevoegd aan %3$@"
           }
         }
       }
@@ -1096,6 +1230,30 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Added %1$lld songs from %2$lld albums to the queue"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Titel aus %2$lld Alben zur Warteschlange hinzugefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld canciones de %2$lld álbumes añadidas a la cola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld morceaux de %2$lld albums ajoutés à la file d'attente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld nummers van %2$lld albums toegevoegd aan de wachtrij"
           }
         }
       }
@@ -1186,7 +1344,32 @@
       }
     },
     "Album Details" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Albumdetails"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalles del álbum"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détails de l'album"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Albumdetails"
+          }
+        }
+      }
     },
     "Album Entity" : {
       "comment" : "Shortcuts property exposing the album a song belongs to as a linkable item.",
@@ -1569,13 +1752,88 @@
       }
     },
     "API token missing: Add a token in Settings" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-Token fehlt: Füge in den Einstellungen ein Token hinzu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta el token de API: Añade un token en Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeton d'API manquant : Ajoutez un jeton dans les Paramètres"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-token ontbreekt: Voeg een token toe in Instellingen"
+          }
+        }
+      }
     },
     "API token rejected: Check the token and model in Settings" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-Token abgelehnt: Prüfe Token und Modell in den Einstellungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token de API rechazado: Comprueba el token y el modelo en Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeton d'API refusé : Vérifiez le jeton et le modèle dans les Paramètres"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-token geweigerd: Controleer het token en het model in Instellingen"
+          }
+        }
+      }
     },
     "Apple Intelligence is not available on this device: Select another provider in Settings" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence ist auf diesem Gerät nicht verfügbar: Wähle in den Einstellungen einen anderen Anbieter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence no está disponible en este dispositivo: Selecciona otro proveedor en Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence n'est pas disponible sur cet appareil : Sélectionnez un autre fournisseur dans les Paramètres"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is niet beschikbaar op dit apparaat: Kies een andere aanbieder in Instellingen"
+          }
+        }
+      }
     },
     "Apple Intelligence is not available on this device." : {
       "localizations" : {
@@ -1606,16 +1864,116 @@
       }
     },
     "Apple Intelligence is not ready: Turn it on in System Settings, or wait until it has finished setting up" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence ist nicht bereit: Aktiviere es in den Systemeinstellungen oder warte, bis die Einrichtung abgeschlossen ist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence no está listo: Actívalo en Ajustes del Sistema o espera a que termine de configurarse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence n'est pas prêt : Activez-le dans les Réglages Système ou attendez la fin de sa configuration"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is niet gereed: Zet het aan in Systeeminstellingen of wacht tot de configuratie is voltooid"
+          }
+        }
+      }
     },
     "Apple Intelligence is turned off or still setting up. Turn it on in Settings to generate playlists." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence ist deaktiviert oder wird noch eingerichtet. Aktiviere es in den Einstellungen, um Playlists zu erstellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence está desactivado o aún se está configurando. Actívalo en Ajustes para generar listas de reproducción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence est désactivé ou en cours de configuration. Activez-le dans les Réglages pour générer des playlists."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence staat uit of wordt nog geconfigureerd. Zet het aan in Instellingen om afspeellijsten te genereren."
+          }
+        }
+      }
     },
     "Apple Intelligence limit reached: Try again after %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple-Intelligence-Limit erreicht: Versuche es nach %@ erneut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Límite de Apple Intelligence alcanzado: Inténtalo de nuevo después de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite d'Apple Intelligence atteinte : Réessayez après %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limiet van Apple Intelligence bereikt: Probeer het opnieuw na %@"
+          }
+        }
+      }
     },
     "Apple Intelligence limit reached: Try again later" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple-Intelligence-Limit erreicht: Versuche es später erneut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Límite de Apple Intelligence alcanzado: Inténtalo de nuevo más tarde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite d'Apple Intelligence atteinte : Réessayez plus tard"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limiet van Apple Intelligence bereikt: Probeer het later opnieuw"
+          }
+        }
+      }
     },
     "Apple Music" : {
       "localizations" : {
@@ -2215,6 +2573,41 @@
         }
       }
     },
+    "Can’t connect to MPD" : {
+      "comment" : "Title shown when the connection to the selected music server fails.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung zu MPD nicht möglich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t connect to MPD"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede conectar con MPD"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion à MPD impossible"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan geen verbinding maken met MPD"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "comment" : "Alert that appears when the user wants to replace the current queue with a playlist.",
       "isCommentAutoGenerated" : true,
@@ -2269,6 +2662,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kanalen"
+          }
+        }
+      }
+    },
+    "Check that MPD is running and the server address is correct." : {
+      "comment" : "Troubleshooting advice below the server address.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe, ob MPD läuft und die Serveradresse stimmt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that MPD is running and the server address is correct."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba que MPD se está ejecutando y que la dirección del servidor es correcta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez que MPD est en cours d'exécution et que l'adresse du serveur est correcte."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controleer of MPD actief is en of het serveradres klopt."
+          }
+        }
+      }
+    },
+    "Check that MPD is running and try again." : {
+      "comment" : "Explanation below the library load failure title.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe, ob MPD läuft, und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba que MPD se está ejecutando e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez que MPD est en cours d'exécution et réessayez."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controleer of MPD actief is en probeer het opnieuw."
           }
         }
       }
@@ -2718,6 +3175,41 @@
         }
       }
     },
+    "Connecting to MPD…" : {
+      "comment" : "Connection status in the player while contacting the music server.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung zu MPD wird hergestellt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting to MPD…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectando con MPD…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion à MPD…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinding maken met MPD…"
+          }
+        }
+      }
+    },
     "Connections" : {
       "localizations" : {
         "de" : {
@@ -2837,7 +3329,32 @@
       }
     },
     "consume" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verbrauchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "consumir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "consommer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verbruiken"
+          }
+        }
+      }
     },
     "Consume" : {
       "localizations" : {
@@ -3083,38 +3600,33 @@
         }
       }
     },
-    "Could not establish connection to MPD." : {
-      "comment" : "A title for an error view that indicates that the app could not connect to the MPD server.",
-      "isCommentAutoGenerated" : true,
+    "Could not reach the model: Check your network connection" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konnte keine Verbindung zu MPD herstellen."
+            "value" : "Modell nicht erreichbar: Prüfe deine Netzwerkverbindung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo establecer conexión con MPD."
+            "value" : "No se pudo contactar con el modelo: Comprueba tu conexión de red"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d'établir une connexion avec MPD."
+            "value" : "Impossible de joindre le modèle : Vérifiez votre connexion réseau"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kon geen verbinding maken met MPD."
+            "value" : "Model niet bereikbaar: Controleer je netwerkverbinding"
           }
         }
       }
-    },
-    "Could not reach the model: Check your network connection" : {
-
     },
     "Could not reach the MPD server" : {
       "extractionState" : "stale",
@@ -3146,7 +3658,61 @@
       }
     },
     "Could not reach the MPD server. Check that it is running and that swmpc is set up to connect to it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der MPD-Server ist nicht erreichbar. Prüfe, ob er läuft und ob swmpc für die Verbindung eingerichtet ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo contactar con el servidor MPD. Comprueba que se está ejecutando y que swmpc está configurado para conectarse a él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre le serveur MPD. Vérifiez qu'il est en cours d'exécution et que swmpc est configuré pour s'y connecter."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De MPD-server is niet bereikbaar. Controleer of deze actief is en of swmpc is ingesteld om ermee te verbinden."
+          }
+        }
+      }
+    },
+    "Couldn’t load library." : {
+      "comment" : "Title shown when fetching a library category from MPD failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediathek konnte nicht geladen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar la biblioteca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger la bibliothèque."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan bibliotheek niet laden."
+          }
+        }
+      }
     },
     "Create" : {
       "localizations" : {
@@ -3792,7 +4358,32 @@
       }
     },
     "empty" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leeren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vaciar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vider"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leegmaken"
+          }
+        }
+      }
     },
     "Enable Consume" : {
       "comment" : "Text for a toolbar item that enables or disables the \"consume\" feature in the Music Player Daemon.",
@@ -4331,7 +4922,32 @@
       }
     },
     "Found nothing matching '%@'" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts Passendes zu „%@“ gefunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró nada que coincida con «%@»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun résultat pour « %@ »"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets gevonden voor '%@'"
+          }
+        }
+      }
     },
     "Generate ${prompt} into ${playlist}" : {
       "localizations" : {
@@ -4749,7 +5365,32 @@
       }
     },
     "Increase Limit" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit erhöhen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumentar límite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Augmenter la limite"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limiet verhogen"
+          }
+        }
+      }
     },
     "Intelligence" : {
       "localizations" : {
@@ -4780,7 +5421,32 @@
       }
     },
     "Invalid provider configuration: Check the base URL in Settings" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungültige Anbieterkonfiguration: Prüfe die Basis-URL in den Einstellungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración del proveedor no válida: Comprueba la URL base en Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration du fournisseur non valide : Vérifiez l'URL de base dans les Paramètres"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ongeldige configuratie van aanbieder: Controleer de basis-URL in Instellingen"
+          }
+        }
+      }
     },
     "ISRC" : {
       "shouldTranslate" : false
@@ -4877,7 +5543,32 @@
       }
     },
     "Length of the song in seconds, such as 215.5" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge des Titels in Sekunden, z. B. 215.5"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración de la canción en segundos, por ejemplo 215.5"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée du morceau en secondes, par exemple 215.5"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lengte van het nummer in seconden, bijvoorbeeld 215.5"
+          }
+        }
+      }
     },
     "Library → Metadata" : {
       "localizations" : {
@@ -4993,7 +5684,32 @@
       }
     },
     "listening to" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "höre gerade"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "escuchando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en écoute"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "luister naar"
+          }
+        }
+      }
     },
     "Load Playlist" : {
       "comment" : "A menu title for loading a playlist.",
@@ -5021,6 +5737,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afspeellijst laden"
+          }
+        }
+      }
+    },
+    "Loading…" : {
+      "comment" : "VoiceOver label replacing placeholder rows while a list is loading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden…"
           }
         }
       }
@@ -5081,19 +5826,144 @@
       }
     },
     "loop" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schleife"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bucle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "boucle"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "loop"
+          }
+        }
+      }
     },
     "louder" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lauter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "más alto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus fort"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "harder"
+          }
+        }
+      }
     },
     "loudness" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautstärke"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "volumen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "volume sonore"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geluidssterkte"
+          }
+        }
+      }
     },
     "Make the music louder" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik lauter stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sube la música"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monter le son de la musique"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet de muziek harder"
+          }
+        }
+      }
     },
     "Make the music quieter" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik leiser stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja la música"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baisser le son de la musique"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet de muziek zachter"
+          }
+        }
+      }
     },
     "Matching tracks to vibe…" : {
       "localizations" : {
@@ -5268,7 +6138,32 @@
       }
     },
     "mix" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mix"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mezcla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mix"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mix"
+          }
+        }
+      }
     },
     "Mixing music…" : {
       "comment" : "Text displayed in a loading indicator while the app is generating a playlist or queue.",
@@ -5441,13 +6336,88 @@
       }
     },
     "Music" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musique"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muziek"
+          }
+        }
+      }
     },
     "music for" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik für"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "música para"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "musique pour"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "muziek voor"
+          }
+        }
+      }
     },
     "mute" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "stumm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "silenciar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "muet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dempen"
+          }
+        }
+      }
     },
     "My Servers" : {
       "localizations" : {
@@ -5665,7 +6635,32 @@
       }
     },
     "No matching albums found: Try rephrasing the description" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Alben gefunden: Formuliere die Beschreibung anders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron álbumes que coincidan: Prueba a reformular la descripción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun album correspondant : Essayez de reformuler la description"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen overeenkomende albums gevonden: Probeer de beschrijving anders te formuleren"
+          }
+        }
+      }
     },
     "No results for ‘%@’" : {
       "comment" : "Title of the empty state shown when a library search matched nothing; %@ is the query the user typed.",
@@ -5731,10 +6726,60 @@
       }
     },
     "No songs found for %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Titel für %@ gefunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron canciones para %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun morceau trouvé pour %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen nummers gevonden voor %@"
+          }
+        }
+      }
     },
     "No songs found for %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Titel für %@ gefunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron canciones para %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun morceau trouvé pour %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen nummers gevonden voor %@."
+          }
+        }
+      }
     },
     "No songs in library." : {
       "comment" : "Headline shown in the empty songs view when the MPD library contains no songs.",
@@ -5887,7 +6932,32 @@
       }
     },
     "now playing" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "läuft gerade"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reproduciendo ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lecture en cours"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "speelt nu"
+          }
+        }
+      }
     },
     "Now Playing" : {
       "comment" : "VoiceOver label for the animated indicator marking the row of the song that is currently playing.",
@@ -5924,6 +6994,30 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Now playing: %1$@ by %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft gerade: %1$@ von %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduciendo ahora: %1$@ de %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture en cours : %1$@ de %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speelt nu: %1$@ van %2$@"
           }
         }
       }
@@ -6045,7 +7139,32 @@
       }
     },
     "Opens Now Playing" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet „Wird gerade abgespielt“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Reproduciendo ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Lecture en cours"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent Speelt nu"
+          }
+        }
+      }
     },
     "Opens the album" : {
       "comment" : "VoiceOver hint for a control that navigates to an album's page.",
@@ -6374,10 +7493,60 @@
       }
     },
     "Person" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persona"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persoon"
+          }
+        }
+      }
     },
     "Picked %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ausgewählt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegido: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélection : %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gekozen"
+          }
+        }
+      }
     },
     "Play" : {
       "comment" : "Text displayed in a menu item within the \"Controls\" menu.",
@@ -6674,6 +7843,30 @@
             "state" : "new",
             "value" : "Playing %1$@ by %2$@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@ wird abgespielt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduciendo %1$@ de %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture de %1$@ de %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ van %2$@ wordt afgespeeld"
+          }
         }
       }
     },
@@ -6708,7 +7901,32 @@
       }
     },
     "Playing playlist %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist %@ wird abgespielt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduciendo la lista %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture de la playlist %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afspeellijst %@ wordt afgespeeld"
+          }
+        }
+      }
     },
     "Playing previous song" : {
       "comment" : "Summary text for the \"Go to previous song\" parameter.",
@@ -6741,7 +7959,32 @@
       }
     },
     "Playing songs by %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel von %@ werden abgespielt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduciendo canciones de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture des morceaux de %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nummers van %@ worden afgespeeld"
+          }
+        }
+      }
     },
     "Playlist" : {
       "localizations" : {
@@ -6864,7 +8107,32 @@
       }
     },
     "Playlist Owner" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist-Eigentümer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propietario de la lista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propriétaire de la playlist"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenaar van afspeellijst"
+          }
+        }
+      }
     },
     "Playlists" : {
       "comment" : "A menu header that lists available playlists.",
@@ -6920,34 +8188,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afspeellijsten kunnen niet aan Favorieten worden toegevoegd"
-          }
-        }
-      }
-    },
-    "Please check your [connection settings](swmpc://settings) and server." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitte überprüfe deine [Verbindungseinstellungen](swmpc://settings) und deinen Server."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por favor, comprueba tus [ajustes de conexión](swmpc://settings) y el servidor."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veuillez vérifier vos [paramètres de connexion](swmpc://settings) et votre serveur."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controleer je [verbindingsinstellingen](swmpc://settings) en server."
           }
         }
       }
@@ -7226,10 +8466,60 @@
       }
     },
     "quieter" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leiser"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "más bajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moins fort"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zachter"
+          }
+        }
+      }
     },
     "random" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zufällig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aleatorio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aléatoire"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "willekeurig"
+          }
+        }
+      }
     },
     "Ranking tracks by mood match…" : {
       "comment" : "A sentence that appears in the \"Loading…\" section of the IntelligenceView when a playlist is being generated.",
@@ -7322,7 +8612,32 @@
       }
     },
     "recommend" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "empfehlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recomendar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recommander"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aanbevelen"
+          }
+        }
+      }
     },
     "Recommending tracks…" : {
       "comment" : "Description of a task that is being performed in the background.",
@@ -7493,7 +8808,32 @@
       }
     },
     "remove all" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alle entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eliminar todo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tout supprimer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alles verwijderen"
+          }
+        }
+      }
     },
     "Remove Artist from Favorites" : {
       "comment" : "Context menu button title. Removes all of the artist's songs from the Favorites playlist.",
@@ -7604,10 +8944,60 @@
       }
     },
     "Remove from Playlist" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Playlist entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar de la lista de reproducción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer de la playlist"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijderen uit afspeellijst"
+          }
+        }
+      }
     },
     "Remove from Queue" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Warteschlange entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar de la cola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer de la file d'attente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijderen uit wachtrij"
+          }
+        }
+      }
     },
     "Remove Song from Favorites" : {
       "comment" : "Context menu button title. Removes the song from the Favorites playlist.",
@@ -7746,13 +9136,88 @@
       }
     },
     "Removed %@ from Favorites" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aus den Favoriten entfernt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ eliminado de favoritos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ supprimé des favoris"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ verwijderd uit favorieten"
+          }
+        }
+      }
     },
     "Removes every song from the MPD playback queue, which stops playback. Saved playlists are not changed." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernt alle Titel aus der MPD-Warteschlange, wodurch die Wiedergabe stoppt. Gespeicherte Playlists bleiben unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina todas las canciones de la cola de reproducción de MPD, lo que detiene la reproducción. Las listas guardadas no se modifican."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprime tous les morceaux de la file d'attente de MPD, ce qui arrête la lecture. Les playlists enregistrées ne sont pas modifiées."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijdert alle nummers uit de MPD-wachtrij, waardoor het afspelen stopt. Bewaarde afspeellijsten blijven ongewijzigd."
+          }
+        }
+      }
     },
     "Rename" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbenennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renombrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hernoemen"
+          }
+        }
+      }
     },
     "Rename Playlist" : {
       "comment" : "Title of an action in the context menu for renaming a playlist.",
@@ -7785,7 +9250,32 @@
       }
     },
     "repeat" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wiederholen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "repetir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "répéter"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "herhalen"
+          }
+        }
+      }
     },
     "Repeat" : {
       "localizations" : {
@@ -7886,10 +9376,60 @@
       }
     },
     "Repeat Queue" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warteschlange wiederholen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir cola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répéter la file d'attente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachtrij herhalen"
+          }
+        }
+      }
     },
     "Repeat Song" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel wiederholen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir canción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répéter le morceau"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nummer herhalen"
+          }
+        }
+      }
     },
     "Repeat the queue when finished" : {
       "localizations" : {
@@ -8048,10 +9588,60 @@
       }
     },
     "Request timed out: Try again or check network connection" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitüberschreitung der Anfrage: Versuche es erneut oder prüfe die Netzwerkverbindung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de espera agotado: Inténtalo de nuevo o comprueba la conexión de red"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Délai de la requête dépassé : Réessayez ou vérifiez la connexion réseau"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time-out van verzoek: Probeer het opnieuw of controleer de netwerkverbinding"
+          }
+        }
+      }
     },
     "reset" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zurücksetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "restablecer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "réinitialiser"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resetten"
+          }
+        }
+      }
     },
     "Restricted" : {
       "localizations" : {
@@ -8146,7 +9736,32 @@
       }
     },
     "Returns the song the MPD server is playing right now, with its title, artist, album, and duration." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt den Titel zurück, den der MPD-Server gerade abspielt, mit Titel, Künstler, Album und Dauer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devuelve la canción que el servidor MPD está reproduciendo ahora, con su título, artista, álbum y duración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renvoie le morceau que le serveur MPD lit actuellement, avec son titre, son artiste, son album et sa durée."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geeft het nummer dat de MPD-server nu afspeelt, met titel, artiest, album en duur."
+          }
+        }
+      }
     },
     "Rolling dice for track order…" : {
       "comment" : "A placeholder string that can be used to describe a task that is currently being performed.",
@@ -8585,7 +10200,32 @@
       }
     },
     "Select the AI provider" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Anbieter auswählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona el proveedor de IA"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez le fournisseur d'IA"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies de AI-aanbieder"
+          }
+        }
+      }
     },
     "Selecting ideal tracks…" : {
       "comment" : "Description of a task that is being performed to generate a playlist or queue.",
@@ -8737,7 +10377,32 @@
       }
     },
     "Sets the output volume of the MPD server to an exact level. This is the server's own volume, separate from this device's volume." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt die Ausgabelautstärke des MPD-Servers auf einen genauen Wert ein. Dies ist die Lautstärke des Servers, unabhängig von der Lautstärke dieses Geräts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusta el volumen de salida del servidor MPD a un nivel exacto. Es el volumen propio del servidor, independiente del volumen de este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle le volume de sortie du serveur MPD sur un niveau précis. Il s'agit du volume propre au serveur, distinct de celui de cet appareil."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelt het uitvoervolume van de MPD-server in op een exact niveau. Dit is het volume van de server zelf, los van het volume van dit apparaat."
+          }
+        }
+      }
     },
     "Settings" : {
       "comment" : "Localized label for the settings category in the app's navigation.",
@@ -8805,7 +10470,32 @@
       }
     },
     "Show Current Song" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuellen Titel anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar canción actual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le morceau actuel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon huidig nummer"
+          }
+        }
+      }
     },
     "Show in Status Bar" : {
       "comment" : "A toggle that enables or disables displaying the app icon in the menu bar.",
@@ -8926,7 +10616,32 @@
       }
     },
     "shuffle" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zufällige Wiedergabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aleatorio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aléatoire"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shuffle"
+          }
+        }
+      }
     },
     "Shuffle" : {
       "localizations" : {
@@ -9348,7 +11063,32 @@
       }
     },
     "Stop After Current Song" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach aktuellem Titel stoppen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener después de la canción actual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter après le morceau actuel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppen na huidig nummer"
+          }
+        }
+      }
     },
     "Stream to iPhone" : {
       "localizations" : {
@@ -9435,7 +11175,32 @@
       }
     },
     "suggest" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vorschlagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sugerir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "suggérer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "voorstellen"
+          }
+        }
+      }
     },
     "Summoning obscure SoundCloud producers…" : {
       "comment" : "A sentence from the list of loading sentences.",
@@ -9583,16 +11348,116 @@
       }
     },
     "The album the song is on, as an album that other actions accept" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Album, auf dem der Titel ist, als Album, das andere Aktionen akzeptieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El álbum al que pertenece la canción, como álbum que aceptan otras acciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'album du morceau, sous forme d'album accepté par d'autres actions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het album waarop het nummer staat, als album dat andere acties accepteren"
+          }
+        }
+      }
     },
     "The album's artist, as an artist that other actions accept" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Künstler des Albums, als Künstler, den andere Aktionen akzeptieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El artista del álbum, como artista que aceptan otras acciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'artiste de l'album, sous forme d'artiste accepté par d'autres actions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De artiest van het album, als artiest die andere acties accepteren"
+          }
+        }
+      }
     },
     "The album's title, as tagged" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Titel des Albums laut Tags"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El título del álbum, según sus etiquetas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le titre de l'album, tel qu'il est tagué"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De titel van het album, zoals getagd"
+          }
+        }
+      }
     },
     "The album's Universal Product Code, the number under its barcode, such as 724384260958" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Universal Product Code des Albums, die Nummer unter dem Strichcode, z. B. 724384260958"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código universal de producto del álbum, el número bajo su código de barras, por ejemplo 724384260958"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le code universel de produit de l'album, le numéro sous son code-barres, par exemple 724384260958"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Universal Product Code van het album, het nummer onder de streepjescode, bijvoorbeeld 724384260958"
+          }
+        }
+      }
     },
     "The API token is required to access the provider's API." : {
       "localizations" : {
@@ -9623,7 +11488,32 @@
       }
     },
     "The artist's name, as tagged, such as Radiohead" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name des Künstlers laut Tags, z. B. Radiohead"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre del artista, según sus etiquetas, por ejemplo Radiohead"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom de l'artiste, tel qu'il est tagué, par exemple Radiohead"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De naam van de artiest, zoals getagd, bijvoorbeeld Radiohead"
+          }
+        }
+      }
     },
     "The kind of media to search for" : {
       "localizations" : {
@@ -9654,34 +11544,284 @@
       }
     },
     "The kind of music wanted, such as a mood, genre, era, or activity, in any language" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gewünschte Art von Musik, etwa Stimmung, Genre, Epoche oder Aktivität, in beliebiger Sprache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tipo de música deseado, como un estado de ánimo, género, época o actividad, en cualquier idioma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le type de musique souhaité, comme une ambiance, un genre, une époque ou une activité, dans n'importe quelle langue"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het gewenste soort muziek, zoals een stemming, genre, periode of activiteit, in elke taal"
+          }
+        }
+      }
     },
     "The model declined this description: Try describing the music differently" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell hat diese Beschreibung abgelehnt: Beschreibe die Musik anders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo rechazó esta descripción: Prueba a describir la música de otra forma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle a refusé cette description : Essayez de décrire la musique autrement"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het model heeft deze beschrijving geweigerd: Probeer de muziek anders te beschrijven"
+          }
+        }
+      }
     },
     "The model is temporarily unavailable: Try again later" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell ist vorübergehend nicht verfügbar: Versuche es später erneut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo no está disponible temporalmente: Inténtalo de nuevo más tarde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle est temporairement indisponible : Réessayez plus tard"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het model is tijdelijk niet beschikbaar: Probeer het later opnieuw"
+          }
+        }
+      }
     },
     "The model provider reported a problem: %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Modellanbieter hat ein Problem gemeldet: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proveedor del modelo informó de un problema: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fournisseur du modèle a signalé un problème : %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De modelaanbieder heeft een probleem gemeld: %@"
+          }
+        }
+      }
     },
     "The MPD output volume, in percent from 0 to 100" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die MPD-Ausgabelautstärke in Prozent von 0 bis 100"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El volumen de salida de MPD, en porcentaje de 0 a 100"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le volume de sortie de MPD, en pourcentage de 0 à 100"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het uitvoervolume van MPD, in procenten van 0 tot 100"
+          }
+        }
+      }
     },
     "The MPD playlist to add the songs to; leave empty to add them to the playback queue" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die MPD-Playlist, zu der die Titel hinzugefügt werden; leer lassen, um sie zur Warteschlange hinzuzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista de reproducción de MPD a la que añadir las canciones; déjalo vacío para añadirlas a la cola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La playlist MPD à laquelle ajouter les morceaux ; laissez vide pour les ajouter à la file d'attente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De MPD-afspeellijst waaraan de nummers worden toegevoegd; laat leeg om ze aan de wachtrij toe te voegen"
+          }
+        }
+      }
     },
     "The MPD server could not do this: %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der MPD-Server konnte dies nicht ausführen: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor MPD no pudo hacer esto: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur MPD n'a pas pu effectuer cette action : %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De MPD-server kon dit niet doen: %@"
+          }
+        }
+      }
     },
     "The name of the album's artist, as tagged, such as Radiohead" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name des Albumkünstlers laut Tags, z. B. Radiohead"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre del artista del álbum, según sus etiquetas, por ejemplo Radiohead"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom de l'artiste de l'album, tel qu'il est tagué, par exemple Radiohead"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De naam van de artiest van het album, zoals getagd, bijvoorbeeld Radiohead"
+          }
+        }
+      }
     },
     "The name of the song's artist, as tagged, such as Daft Punk" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name des Künstlers des Titels laut Tags, z. B. Daft Punk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre del artista de la canción, según sus etiquetas, por ejemplo Daft Punk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom de l'artiste du morceau, tel qu'il est tagué, par exemple Daft Punk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De naam van de artiest van het nummer, zoals getagd, bijvoorbeeld Daft Punk"
+          }
+        }
+      }
     },
     "The name of the song's composer, if it is tagged with one" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name des Komponisten des Titels, falls einer in den Tags steht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre del compositor de la canción, si está etiquetada con uno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom du compositeur du morceau, s'il est tagué"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De naam van de componist van het nummer, als die is getagd"
+          }
+        }
+      }
     },
     "The name to search for" : {
       "localizations" : {
@@ -9712,7 +11852,32 @@
       }
     },
     "The playback mode to change" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der zu ändernde Wiedergabemodus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modo de reproducción que se va a cambiar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mode de lecture à modifier"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De afspeelmodus die moet worden gewijzigd"
+          }
+        }
+      }
     },
     "The playback mode to toggle" : {
       "extractionState" : "stale",
@@ -9801,22 +11966,172 @@
       }
     },
     "The playlist's name on the MPD server, such as Road Trip" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name der Playlist auf dem MPD-Server, z. B. Road Trip"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre de la lista en el servidor MPD, por ejemplo Road Trip"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom de la playlist sur le serveur MPD, par exemple Road Trip"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De naam van de afspeellijst op de MPD-server, bijvoorbeeld Road Trip"
+          }
+        }
+      }
     },
     "The song's artist, as an artist that other actions accept" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Künstler des Titels, als Künstler, den andere Aktionen akzeptieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El artista de la canción, como artista que aceptan otras acciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'artiste du morceau, sous forme d'artiste accepté par d'autres actions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De artiest van het nummer, als artiest die andere acties accepteren"
+          }
+        }
+      }
     },
     "The song's composers, as artists that other actions accept" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Komponisten des Titels, als Künstler, die andere Aktionen akzeptieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los compositores de la canción, como artistas que aceptan otras acciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les compositeurs du morceau, sous forme d'artistes acceptés par d'autres actions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De componisten van het nummer, als artiesten die andere acties accepteren"
+          }
+        }
+      }
     },
     "The song's International Standard Recording Code, such as USRC17607839" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der International Standard Recording Code des Titels, z. B. USRC17607839"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código internacional normalizado de grabación de la canción, por ejemplo USRC17607839"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le code international normalisé d'enregistrement du morceau, par exemple USRC17607839"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De International Standard Recording Code van het nummer, bijvoorbeeld USRC17607839"
+          }
+        }
+      }
     },
     "The song's title, as tagged" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Titel des Songs laut Tags"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El título de la canción, según sus etiquetas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le titre du morceau, tel qu'il est tagué"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De titel van het nummer, zoals getagd"
+          }
+        }
+      }
     },
     "The title of the album the song is on, if it is tagged with one" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Titel des Albums, auf dem der Song ist, falls einer in den Tags steht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El título del álbum al que pertenece la canción, si está etiquetada con uno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le titre de l'album du morceau, s'il est tagué"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De titel van het album waarop het nummer staat, als die is getagd"
+          }
+        }
+      }
     },
     "The volume level (0-100)" : {
       "extractionState" : "stale",
@@ -9848,7 +12163,32 @@
       }
     },
     "This language is not supported: Try writing the description in another language" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sprache wird nicht unterstützt: Schreibe die Beschreibung in einer anderen Sprache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este idioma no es compatible: Prueba a escribir la descripción en otro idioma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette langue n'est pas prise en charge : Essayez de rédiger la description dans une autre langue"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze taal wordt niet ondersteund: Probeer de beschrijving in een andere taal te schrijven"
+          }
+        }
+      }
     },
     "Title" : {
       "localizations" : {
@@ -10112,10 +12452,60 @@
       }
     },
     "Too many requests: Wait a moment and try again" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu viele Anfragen: Warte einen Moment und versuche es erneut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas solicitudes: Espera un momento e inténtalo de nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop de requêtes : Patientez un instant et réessayez"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te veel verzoeken: Wacht even en probeer het opnieuw"
+          }
+        }
+      }
     },
     "track" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "piste"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "track"
+          }
+        }
+      }
     },
     "Training a tiny AI just for this playlist…" : {
       "comment" : "A loading sentence from the list of loading sentences.",
@@ -10143,6 +12533,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Training van een kleine AI speciaal voor deze afspeellijst…"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "comment" : "Button to reconnect to the selected MPD server immediately.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw proberen"
           }
         }
       }
@@ -10178,7 +12603,32 @@
       }
     },
     "Turn On" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einschalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet aan"
+          }
+        }
+      }
     },
     "Turn the playback volume of the MPD server up or down" : {
       "extractionState" : "stale",
@@ -10238,10 +12688,60 @@
       }
     },
     "Turns shuffle, repeat, or consume on or off for the MPD playback queue. Without a state, the mode is toggled." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltet zufällige Wiedergabe, Wiederholen oder Verbrauchen für die MPD-Warteschlange ein oder aus. Ohne Angabe eines Zustands wird der Modus umgeschaltet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa o desactiva aleatorio, repetir o consumir en la cola de reproducción de MPD. Si no se indica un estado, el modo se alterna."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active ou désactive l'aléatoire, la répétition ou la consommation pour la file d'attente de MPD. Sans état indiqué, le mode est basculé."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet willekeurig, herhalen of verbruiken aan of uit voor de MPD-wachtrij. Zonder opgegeven status wordt de modus omgeschakeld."
+          }
+        }
+      }
     },
     "Turns the output volume of the MPD server up or down by an amount. This is the server's own volume, separate from this device's volume." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erhöht oder verringert die Ausgabelautstärke des MPD-Servers um einen Betrag. Dies ist die Lautstärke des Servers, unabhängig von der Lautstärke dieses Geräts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sube o baja el volumen de salida del servidor MPD en una cantidad. Es el volumen propio del servidor, independiente del volumen de este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Augmente ou diminue le volume de sortie du serveur MPD d'une certaine valeur. Il s'agit du volume propre au serveur, distinct de celui de cet appareil."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet het uitvoervolume van de MPD-server een bepaalde hoeveelheid hoger of lager. Dit is het volume van de server zelf, los van het volume van dit apparaat."
+          }
+        }
+      }
     },
     "Type" : {
       "comment" : "Shortcuts parameter: which kind of media to search for.",
@@ -10456,7 +12956,32 @@
       }
     },
     "Uses AI to choose albums from the MPD music library that match a description, and adds their songs to the playback queue or to a playlist. Playback is not started." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählt mit KI Alben aus der MPD-Mediathek aus, die zu einer Beschreibung passen, und fügt ihre Titel zur Warteschlange oder zu einer Playlist hinzu. Die Wiedergabe wird nicht gestartet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa IA para elegir álbumes de la biblioteca de música de MPD que coincidan con una descripción y añade sus canciones a la cola o a una lista de reproducción. No se inicia la reproducción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise l'IA pour choisir dans la bibliothèque musicale MPD des albums correspondant à une description, puis ajoute leurs morceaux à la file d'attente ou à une playlist. La lecture n'est pas lancée."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikt AI om albums uit de MPD-muziekbibliotheek te kiezen die bij een beschrijving passen en voegt de nummers toe aan de wachtrij of aan een afspeellijst. Het afspelen wordt niet gestart."
+          }
+        }
+      }
     },
     "Version %@" : {
       "localizations" : {
@@ -10493,7 +13018,32 @@
       }
     },
     "vibe" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimmung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ambiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ambiance"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sfeer"
+          }
+        }
+      }
     },
     "Volume" : {
       "localizations" : {
@@ -10553,7 +13103,32 @@
       }
     },
     "volume down" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautstärke verringern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bajar volumen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "baisser le volume"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "volume omlaag"
+          }
+        }
+      }
     },
     "Volume is not available for the current output" : {
       "localizations" : {
@@ -10584,10 +13159,60 @@
       }
     },
     "Volume set to %lld percent" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautstärke auf %lld Prozent eingestellt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volumen ajustado al %lld por ciento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume réglé sur %lld pour cent"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume ingesteld op %lld procent"
+          }
+        }
+      }
     },
     "volume up" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautstärke erhöhen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "subir volumen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "augmenter le volume"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "volume omhoog"
+          }
+        }
+      }
     },
     "Waiting for inspiration…" : {
       "comment" : "Text displayed in a loading indicator when the app is generating a playlist or queue based on the user's music preferences.",
@@ -10710,7 +13335,32 @@
       }
     },
     "what song" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "welcher Titel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "qué canción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quel morceau"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "welk nummer"
+          }
+        }
+      }
     },
     "What the music should be like" : {
       "extractionState" : "stale",
@@ -10772,13 +13422,88 @@
       }
     },
     "Whether a service generated the playlist for the person. Always false, because MPD playlists are made by people" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ob ein Dienst die Playlist für die Person erstellt hat. Immer falsch, da MPD-Playlists von Menschen erstellt werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si un servicio generó la lista para la persona. Siempre falso, porque las listas de MPD las crean personas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique si un service a généré la playlist pour la personne. Toujours faux, car les playlists MPD sont créées par des personnes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Of een dienst de afspeellijst voor de persoon heeft gegenereerd. Altijd onwaar, omdat MPD-afspeellijsten door mensen worden gemaakt"
+          }
+        }
+      }
     },
     "Whether the person made the playlist. Always true, because MPD playlists belong to whoever uses the server" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ob die Person die Playlist erstellt hat. Immer wahr, da MPD-Playlists demjenigen gehören, der den Server nutzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la persona creó la lista. Siempre verdadero, porque las listas de MPD pertenecen a quien usa el servidor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique si la personne a créé la playlist. Toujours vrai, car les playlists MPD appartiennent à la personne qui utilise le serveur"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Of de persoon de afspeellijst heeft gemaakt. Altijd waar, omdat MPD-afspeellijsten van de gebruiker van de server zijn"
+          }
+        }
+      }
     },
     "Whether to turn the mode on or off; leave empty to toggle it" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ob der Modus ein- oder ausgeschaltet wird; leer lassen, um ihn umzuschalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se activa o desactiva el modo; déjalo vacío para alternarlo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique s'il faut activer ou désactiver le mode ; laissez vide pour le basculer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Of de modus aan of uit moet; laat leeg om om te schakelen"
+          }
+        }
+      }
     },
     "Whether to turn the volume up or down" : {
       "localizations" : {
@@ -10809,13 +13534,88 @@
       }
     },
     "Who owns the playlist. Always empty, because MPD doesn't record playlist owners" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wem die Playlist gehört. Immer leer, da MPD keine Playlist-Eigentümer speichert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién es el propietario de la lista. Siempre vacío, porque MPD no registra propietarios de listas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propriétaire de la playlist. Toujours vide, car MPD n'enregistre pas les propriétaires de playlists"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie de eigenaar van de afspeellijst is. Altijd leeg, omdat MPD geen eigenaren van afspeellijsten bijhoudt"
+          }
+        }
+      }
     },
     "You have reached the Apple Intelligence limit for now. Try again later, or use your own model." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast das Apple-Intelligence-Limit vorerst erreicht. Versuche es später erneut oder verwende dein eigenes Modell."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has alcanzado el límite de Apple Intelligence por ahora. Inténtalo de nuevo más tarde o usa tu propio modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez atteint la limite d'Apple Intelligence pour le moment. Réessayez plus tard ou utilisez votre propre modèle."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt de limiet van Apple Intelligence voorlopig bereikt. Probeer het later opnieuw of gebruik je eigen model."
+          }
+        }
+      }
     },
     "Your library is too large for this model: Try another provider in Settings" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Mediathek ist zu groß für dieses Modell: Wähle in den Einstellungen einen anderen Anbieter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu biblioteca es demasiado grande para este modelo: Prueba con otro proveedor en Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre bibliothèque est trop volumineuse pour ce modèle : Essayez un autre fournisseur dans les Paramètres"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bibliotheek is te groot voor dit model: Probeer een andere aanbieder in Instellingen"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

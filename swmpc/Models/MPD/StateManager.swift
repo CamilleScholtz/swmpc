@@ -11,8 +11,9 @@ import SwiftUI
 /// Manages the overall state of the MPD client including loading and connection
 /// states.
 @Observable final class StateManager {
-    /// Whether the MPD client is currently loading data.
-    var isLoading = true
+    /// Each part of the window can fill in as its first response arrives.
+    var isLoadingPlaylists = true
+    var isLoadingPlayback = true
 
     /// The current network connection state.
     var connectionState: ConnectionState?

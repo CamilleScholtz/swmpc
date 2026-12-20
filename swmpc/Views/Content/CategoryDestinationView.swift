@@ -12,7 +12,6 @@ import SFSafeSymbols
 import SwiftUI
 
 struct CategoryDestinationView: View {
-    @Environment(MPD.self) private var mpd
     @Environment(NavigationManager.self) private var navigator
 
     var body: some View {
@@ -58,19 +57,11 @@ struct CategoryDestinationView: View {
         #elseif os(macOS)
         .navigationTitle(navigator.category.label)
         #endif
-        .onChange(of: navigator.category) { _, value in
-            #if os(iOS)
-                guard value != .search else {
-                    return
-                }
-            #endif
-
-            mpd.state.isLoading = true
-        }
     }
 }
 
 private struct CategoryDatabaseView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(MPD.self) private var mpd
     @Environment(NavigationManager.self) private var navigator
 
@@ -79,6 +70,8 @@ private struct CategoryDatabaseView: View {
     @AppStorage(Setting.songSortOption) private var songSort = MPDKit.SortDescriptor.default
 
     @State private var scrollTarget: ScrollTarget?
+    @State private var failedLoad: LoadParameters?
+    @State private var slowLoad: LoadParameters?
 
     #if os(macOS)
         @State private var isSearchFieldExpanded = false
@@ -126,30 +119,69 @@ private struct CategoryDatabaseView: View {
     /// dismissing a search on macOS returns to where the user was browsing
     /// rather than to the top.
     @ViewBuilder
-    private var mediaList: some View {
-        if let media = mpd.database.media, !media.isEmpty {
+    private func mediaList(_ parameters: LoadParameters, loading: Bool) -> some View {
+        if failedLoad == parameters {
+            EmptyStateView(symbol: .exclamationmarkTriangle,
+                           title: "Couldn’t load library.",
+                           description: "Check that MPD is running and try again.")
+            {
+                AsyncButton("Try Again") {
+                    await load(parameters)
+                }
+                .buttonStyle(.bordered)
+            }
+        } else if let media = mpd.database.media, !media.isEmpty, isScrollMemoryActive || loading {
             MediaListView(media: media, scrollTarget: $scrollTarget)
                 .scrollMemory(for: navigator.category, scrollTarget: scrollTarget,
                               isActive: isScrollMemoryActive)
-                .id(navigator.category)
-                .task {
-                    _ = restoreScrollPosition()
+                .task(id: mpd.database.sort) {
+                    if !restoreScrollPosition() {
+                        scrollToCurrentMedia()
+                    }
                 }
+                .id(media.type)
+                .transition(.opacity)
         } else {
             EmptyCategoryView(destination: navigator.category)
         }
     }
 
     var body: some View {
+        let parameters = LoadParameters(category: navigator.category, sort: sort)
+        let matchesSelection = mpd.database.type == parameters.category.type && mpd.database.sort == parameters.sort
+        let loading = !matchesSelection && failedLoad != parameters
+        let showPlaceholder = loading && (mpd.database.media == nil || slowLoad == parameters)
+        let fade: Animation? = reduceMotion ? nil : .easeInOut(duration: 0.15)
+
         Group {
             #if os(iOS)
-                mediaList
+                mediaList(parameters, loading: loading)
             #elseif os(macOS)
                 LibrarySearchView(query: searchQuery, preferredType: navigator.category.type) {
-                    mediaList
+                    mediaList(parameters, loading: loading)
                 }
                 .safeAreaPadding(.top, isSearchFieldExpanded ? SearchFieldMetrics.reservedHeight : 0)
             #endif
+        }
+        .animation(fade, value: mpd.database.type)
+        .allowsHitTesting(!loading)
+        .accessibilityHidden(loading)
+        .overlay {
+            ZStack {
+                if showPlaceholder {
+                    LoadingView(type: parameters.category.type)
+                        .transition(.opacity)
+                }
+            }
+            .animation(fade, value: showPlaceholder)
+        }
+        .task(id: loading ? parameters : nil) {
+            slowLoad = nil
+            guard loading else { return }
+            // Delay only the placeholder, never the request or the results.
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            slowLoad = parameters
         }
         #if os(macOS)
         .overlay(alignment: .top) {
@@ -200,32 +232,26 @@ private struct CategoryDatabaseView: View {
             }
         }
         #endif
-        .task(id: LoadParameters(category: navigator.category, sort: sort)) {
+        .task(id: parameters) {
             #if os(iOS)
                 guard navigator.category != .search else {
                     return
                 }
             #endif
 
-            let database = mpd.database
-            let type = navigator.category.type
-
-            try? await ConnectionManager.command {
-                try await database.set(on: $0, type: type, sort: sort)
-            }
+            await load(parameters)
+            guard !Task.isCancelled else { return }
 
             #if os(macOS)
-                setSearchFieldExpanded(false)
+                if isSearchFieldExpanded {
+                    setSearchFieldExpanded(false)
+                }
             #endif
-
-            if !restoreScrollPosition() {
-                scrollToCurrentMedia()
-            }
         }
         .modifier(FirstSongAutoScrollModifier {
             scrollToCurrentMedia()
         })
-        .onChange(of: LoadParameters(category: navigator.category, sort: sort)) { old, new in
+        .onChange(of: parameters) { old, new in
             // Only react to sort changes within the same category: `sort` is
             // computed from the category, so it also changes when switching
             // to a category with a different sort descriptor, and clearing
@@ -236,7 +262,6 @@ private struct CategoryDatabaseView: View {
             }
 
             navigator.clearScrollOffset(for: new.category)
-            mpd.state.isLoading = true
         }
     }
 
@@ -255,6 +280,16 @@ private struct CategoryDatabaseView: View {
             }
         }
     #endif
+
+    private func load(_ parameters: LoadParameters) async {
+        failedLoad = nil
+        do {
+            try await mpd.database.select(type: parameters.category.type, sort: parameters.sort)
+        } catch {
+            guard !Task.isCancelled else { return }
+            failedLoad = parameters
+        }
+    }
 
     private func selectSort(_ option: SortOption) {
         let newSort = if sort.option == option {
@@ -283,7 +318,7 @@ private struct CategoryDatabaseView: View {
         default: Layout.RowHeight.song
         }
 
-        guard let media = mpd.database.media,
+        guard isScrollMemoryActive, let media = mpd.database.media,
               let offset = navigator.scrollOffset(for: navigator.category),
               let target = ScrollTarget(restoring: offset, in: media, rowContentHeight: rowContentHeight)
         else {
@@ -296,7 +331,7 @@ private struct CategoryDatabaseView: View {
     }
 
     private func scrollToCurrentMedia(animated: Bool = false) {
-        guard let song = mpd.status.song,
+        guard isScrollMemoryActive, let song = mpd.status.song,
               let media = mpd.database.media
         else {
             return
@@ -395,14 +430,22 @@ struct CategoryPlaylistView: View {
 
     @State private var songs: [Song]?
     @State private var loadedPlaylist: Playlist?
+    @State private var slowPlaylist: Playlist?
     @State private var scrollTarget: ScrollTarget?
     @State private var showReplaceQueueAlert = false
 
     @State private var scrollPresses = 0
 
     var body: some View {
+        let loading = loadedPlaylist != playlist
+        // Keep the previous playlist on screen for fast switches, as the
+        // library does for categories.
+        let showPlaceholder = loading && (slowPlaylist == playlist || songs?.isEmpty ?? true)
+
         Group {
-            if let songs, !songs.isEmpty {
+            if showPlaceholder {
+                LoadingView(type: .song)
+            } else if let songs, !songs.isEmpty {
                 List {
                     ForEach(songs, id: \.entryID) { song in
                         SongView(for: song, source: navigator.category.source)
@@ -433,6 +476,15 @@ struct CategoryPlaylistView: View {
             } else {
                 EmptyCategoryView(destination: navigator.category)
             }
+        }
+        .allowsHitTesting(!loading)
+        .accessibilityHidden(loading && !showPlaceholder)
+        .task(id: loading ? playlist : nil) {
+            slowPlaylist = nil
+            guard loading else { return }
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            slowPlaylist = playlist
         }
         // Lets Siri resolve "this playlist" while it is on screen.
         .appEntityIdentifier(EntityIdentifier(for: PlaylistEntity.self, identifier: playlist.name))
@@ -466,7 +518,9 @@ struct CategoryPlaylistView: View {
             }
         }
         .task(id: playlist) {
-            songs = try? await mpd.playlists.getSongs(for: playlist)
+            let fetched = try? await mpd.playlists.getSongs(for: playlist)
+            guard !Task.isCancelled else { return }
+            songs = fetched
             loadedPlaylist = playlist
 
             if !restoreScrollPosition(), songIsInPlaylist(mpd.status.song) {
@@ -487,9 +541,6 @@ struct CategoryPlaylistView: View {
                     songs = try? await mpd.playlists.getSongs(for: playlist)
                 }
             }
-        }
-        .onChange(of: playlist) {
-            mpd.state.isLoading = true
         }
         .confirmationDialog("Replace Queue", isPresented: $showReplaceQueueAlert, titleVisibility: .visible) {
             AsyncButton("Replace", role: .destructive) {

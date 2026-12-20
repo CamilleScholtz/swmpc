@@ -110,7 +110,13 @@ struct PlaylistsView: View {
             }
         }
         .mediaListStyle()
-        .task {
+        .overlay {
+            if mpd.state.isLoadingPlaylists {
+                LoadingView(type: .playlist)
+            }
+        }
+        .task(id: mpd.state.isLoadingPlaylists) {
+            guard !mpd.state.isLoadingPlaylists else { return }
             await loadPlaylistCounts()
         }
         .confirmationDialog("Delete Playlist", item: $playlistToDelete, titleVisibility: .visible) { playlist in
