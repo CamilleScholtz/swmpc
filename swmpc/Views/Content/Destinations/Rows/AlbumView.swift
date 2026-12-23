@@ -117,6 +117,7 @@ struct AlbumView: View, Equatable {
         .actionFeedback(feedback)
         #if os(macOS)
             .focusable()
+            .focusEffectDisabled()
             .focusedValue(\.queueMedia, album)
             .onHoverWithDebounce(handler: hoverHandler) { hovering in
                 isHovering = hovering

@@ -49,6 +49,7 @@ struct ArtistView: View, Equatable {
         .accessibilityHint(Text("Opens the artist"))
         #if os(macOS)
         .focusable()
+        .focusEffectDisabled()
         .focusedValue(\.queueMedia, artist)
         #endif
         .contextMenu {

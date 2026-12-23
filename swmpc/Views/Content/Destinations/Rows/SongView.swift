@@ -93,6 +93,7 @@ struct SongView: View, Equatable {
                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 10, style: .continuous))
             #elseif os(macOS)
                 .focusable()
+                .focusEffectDisabled()
                 .focusedValue(\.queueMedia, source == .queue ? nil : song)
                 .onHoverWithDebounce(handler: hoverHandler) { hovering in
                     isHovering = hovering
